@@ -1,11 +1,18 @@
 package com.casi.serviceocc;
 
+import com.casi.serviceocc.direct.CasiDirect;
 import com.casi.serviceocc.ssc.SscCaseClient;
 import com.casi.serviceocc.ssc.SscCaseClient.SscException;
 import com.fasterxml.jackson.databind.JsonNode;
 import de.hybris.platform.b2b.model.B2BCustomerModel;
 import de.hybris.platform.b2b.model.B2BUnitModel;
+import de.hybris.platform.site.BaseSiteService;
+import de.hybris.platform.commerceservices.enums.CustomerType;
+import de.hybris.platform.core.model.order.OrderModel;
+import de.hybris.platform.core.model.user.CustomerModel;
 import de.hybris.platform.core.model.user.UserModel;
+import de.hybris.platform.servicelayer.search.FlexibleSearchQuery;
+import de.hybris.platform.servicelayer.search.FlexibleSearchService;
 import de.hybris.platform.servicelayer.user.UserService;
 
 import java.util.ArrayList;
@@ -32,6 +39,8 @@ public class CustomerContext
 
 	private UserService userService;
 	private SscCaseClient sscClient;
+	private BaseSiteService baseSiteService;
+	private FlexibleSearchService flexibleSearchService;
 
 	private static final class Cached
 	{
@@ -43,6 +52,45 @@ public class CustomerContext
 			this.value = value;
 			this.until = System.currentTimeMillis() + CACHE_MILLIS;
 		}
+	}
+
+	/**
+	 * True for a consumer of CASI Direct (the B2C shop): a customer with an account who is not a B2B customer,
+	 * on a CASI Direct site. Their S/4 documents are found through their orders in Commerce, because orders
+	 * placed as a guest belong to the one-time customer in S/4, not to the consumer's own customer number.
+	 */
+	public boolean isConsumer()
+	{
+		final UserModel user = userService.getCurrentUser();
+		return user instanceof CustomerModel && !(user instanceof B2BCustomerModel)
+				&& !CustomerType.GUEST.equals(((CustomerModel) user).getType()) && !userService.isAnonymousUser(user)
+				&& CasiDirect.isDirectSite(baseSiteService.getCurrentBaseSite());
+	}
+
+	/** A consumer's own S/4 customer number (Customer.customerID), or null while their account is not set up. */
+	public String consumerNumber()
+	{
+		final UserModel user = userService.getCurrentUser();
+		final String number = user instanceof CustomerModel ? ((CustomerModel) user).getCustomerID() : null;
+		return number != null && CUSTOMER_NUMBER.matcher(number).matches() ? number : null;
+	}
+
+	/** S/4 sales order numbers of the consumer's orders in Commerce (newest first, 50 at most). */
+	public List<String> consumerOrderNumbers()
+	{
+		final FlexibleSearchQuery query = new FlexibleSearchQuery("SELECT {pk} FROM {Order} WHERE {user} = ?user"
+				+ " AND {casiS4SalesOrder} IS NOT NULL AND {versionID} IS NULL ORDER BY {creationtime} DESC");
+		query.addQueryParameter("user", userService.getCurrentUser());
+		query.setCount(50);
+		final List<String> numbers = new ArrayList<>();
+		for (final OrderModel order : flexibleSearchService.<OrderModel> search(query).getResult())
+		{
+			if (CUSTOMER_NUMBER.matcher(order.getCasiS4SalesOrder()).matches() && !numbers.contains(order.getCasiS4SalesOrder()))
+			{
+				numbers.add(order.getCasiS4SalesOrder());
+			}
+		}
+		return numbers;
 	}
 
 	/** Customer number of the caller's company; 403 for anyone who is not a B2B customer with a unit. */
@@ -65,6 +113,10 @@ public class CustomerContext
 	@SuppressWarnings("unchecked")
 	public Map<String, String> account()
 	{
+		if (isConsumer())
+		{
+			return individualCustomer();
+		}
 		final String customerNumber = customerNumber();
 		final Object cached = cached("account:" + customerNumber);
 		if (cached != null)
@@ -82,6 +134,34 @@ public class CustomerContext
 		account.put("displayId", accounts.get(0).path("displayId").asText());
 		account.put("name", accounts.get(0).path("formattedName").asText());
 		cache(("account:" + customerNumber), account);
+		return account;
+	}
+
+	/** A consumer's individual customer in Sales and Service Cloud (found by the S/4 number), in the shape of account(). */
+	@SuppressWarnings("unchecked")
+	private Map<String, String> individualCustomer()
+	{
+		final String number = consumerNumber();
+		if (number == null)
+		{
+			throw new SscException(404, "Your customer account is still being set up. Please try again in a moment");
+		}
+		final Object cached = cached("individual:" + number);
+		if (cached != null)
+		{
+			return (Map<String, String>) cached;
+		}
+		final JsonNode found = sscClient.get("individual-customer-service/individualCustomers?$top=1&$filter="
+				+ SscCaseClient.encode("externalIds/externalId eq '" + number + "'"));
+		if (!found.isArray() || found.isEmpty())
+		{
+			throw new SscException(404, "Your customer account (" + number + ") is not set up in Sales and Service Cloud yet");
+		}
+		final Map<String, String> account = new LinkedHashMap<>();
+		account.put("id", found.get(0).path("id").asText());
+		account.put("displayId", found.get(0).path("displayId").asText());
+		account.put("name", found.get(0).path("formattedName").asText());
+		cache("individual:" + number, account);
 		return account;
 	}
 
@@ -132,5 +212,15 @@ public class CustomerContext
 	public void setSscClient(final SscCaseClient sscClient)
 	{
 		this.sscClient = sscClient;
+	}
+
+	public void setBaseSiteService(final BaseSiteService baseSiteService)
+	{
+		this.baseSiteService = baseSiteService;
+	}
+
+	public void setFlexibleSearchService(final FlexibleSearchService flexibleSearchService)
+	{
+		this.flexibleSearchService = flexibleSearchService;
 	}
 }

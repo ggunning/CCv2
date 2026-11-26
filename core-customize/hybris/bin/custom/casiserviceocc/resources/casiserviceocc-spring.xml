@@ -8,4 +8,42 @@
     <bean id="casiSscCaseClient" class="com.casi.serviceocc.ssc.SscCaseClient">
         <property name="flexibleSearchService" ref="flexibleSearchService"/>
     </bean>
+
+    <!-- ===== CASI Direct (B2C shop): only sites/stores in casiserviceocc.direct.sites / .stores ===== -->
+
+    <!-- Newsletter without an account, double opt-in -->
+    <bean id="casiNewsletterService" class="com.casi.serviceocc.direct.NewsletterService">
+        <property name="modelService" ref="modelService"/>
+        <property name="flexibleSearchService" ref="flexibleSearchService"/>
+        <property name="userService" ref="userService"/>
+        <property name="sessionService" ref="sessionService"/>
+        <property name="searchRestrictionService" ref="searchRestrictionService"/>
+        <property name="commerceConsentService" ref="commerceConsentService"/>
+        <property name="siteBaseUrlResolutionService" ref="siteBaseUrlResolutionService"/>
+    </bean>
+
+    <!-- Consumer -> S/4 business partner + Sales and Service Cloud individual customer + newsletter consent.
+         casiS4ODataClient is the S/4 OData client of the casireturnsocc extension. -->
+    <bean id="casiConsumerAccountService" class="com.casi.serviceocc.direct.ConsumerAccountService">
+        <property name="s4Client" ref="casiS4ODataClient"/>
+        <property name="sscClient" ref="casiSscCaseClient"/>
+        <property name="modelService" ref="modelService"/>
+        <property name="customerNameStrategy" ref="customerNameStrategy"/>
+        <property name="newsletterService" ref="casiNewsletterService"/>
+    </bean>
+
+    <!-- Orders of CASI Direct -> S/4 sales orders (one-time customer for guests) -->
+    <bean id="casiDirectOrderExporter" class="com.casi.serviceocc.direct.DirectOrderExporter">
+        <property name="s4Client" ref="casiS4ODataClient"/>
+        <property name="modelService" ref="modelService"/>
+        <property name="consumerAccountService" ref="casiConsumerAccountService"/>
+    </bean>
+
+    <bean id="casiDirectSubmitOrderListener" class="com.casi.serviceocc.direct.DirectSubmitOrderListener" parent="abstractEventListener">
+        <property name="orderExporter" ref="casiDirectOrderExporter"/>
+    </bean>
+
+    <bean id="casiDirectRegisterListener" class="com.casi.serviceocc.direct.DirectRegisterListener" parent="abstractEventListener">
+        <property name="consumerAccountService" ref="casiConsumerAccountService"/>
+    </bean>
 </beans>

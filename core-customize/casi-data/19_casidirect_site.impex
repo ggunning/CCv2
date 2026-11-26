@@ -1,0 +1,24 @@
+# CASI Direct (B2C) 19: site casidirect and its consent templates. Run after 18 and the content clone
+# (02_content_clone.groovy with FROM_CATALOG electronics-spaContentCatalog, TGT casidirectContentCatalog).
+# The storefront app is js-storefront/casidirect; its Cloud Portal endpoint must be named "casidirect"
+# (urlPatterns below match https://casidirect.<environment domain>). Re-runnable.
+
+$site=casidirect
+$store=casidirect
+$contentCatalog=casidirectContentCatalog
+$productCatalog=casiProductCatalog
+$contentCV=catalogVersion(CatalogVersion.catalog(Catalog.id[default=$contentCatalog]),CatalogVersion.version[default=Online])[default=$contentCatalog:Online]
+$urlPatterns=(?i)^https?://[^/]+(/[^?]*)?\?(.*\&)?(site=$site)(|\&.*)$,(?i)^https?://$site\.[^/]+(|/.*|\?.*)$,(?i)^https?://localhost(:[\d]+)?/rest/.*$,(?i)^https?://[^/]+/$site(|/.*|\?.*|#.*)$
+
+INSERT_UPDATE CMSSite;uid[unique=true];theme(code);channel(code);stores(uid);contentCatalogs(id);defaultCatalog(id);defaultLanguage(isoCode);urlPatterns;active;previewURL;startingPage(uid,$contentCV);urlEncodingAttributes;dataIsolationEnabled
+;$site;santorini;B2C;$store;$contentCatalog;$productCatalog;en;$urlPatterns;true;/$site;homepage;storefront,language,currency;false
+
+UPDATE CMSSite;uid[unique=true];name[lang=en]
+;$site;"CASI Direct"
+
+# Consent templates (as 13 for casi-spa). MARKETING_NEWSLETTER is what a newsletter subscription becomes when the
+# same address registers (casiserviceocc NewsletterService), and what Spartacus offers on its registration form.
+# Changing a text a customer agreed to needs a new row with the next version, not an edit of this one.
+INSERT_UPDATE ConsentTemplate; id[unique=true]        ; version[unique=true]; baseSite(uid)[unique=true]; exposed; name[lang=en]                                   ; description[lang=en]
+                             ; MARKETING_NEWSLETTER   ; 0                   ; $site                     ; true   ; "Send me the CASI Direct newsletter"            ; "CASI may send me news and offers by e-mail. I can unsubscribe at any time with the link in every newsletter or under My Account > Consent Management."
+                             ; STORE_USER_INFORMATION ; 0                   ; $site                     ; true   ; "Remember my details and preferences in this shop" ; "CASI Direct may store the choices I make here, such as language and what I looked at, to make later visits easier. I can withdraw this at any time under My Account > Consent Management."

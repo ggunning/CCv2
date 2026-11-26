@@ -1,0 +1,985 @@
+// CASI Shop theme: petrol + warm amber on a cool off-white, built on the Spartacus
+// (santorini) CSS variables so every stock component picks it up.
+:root {
+  --cx-color-primary: #0f5c6e;
+  --cx-color-primary-accent: #0a4452;
+  --cx-color-secondary: #4b5d66;
+  --cx-color-text: #14232a;
+  --cx-color-background: #f4f8f9;
+  --cx-color-inverse: #ffffff;
+  --cx-color-light: #e3edf0;
+  --cx-color-medium: #c3d3d8;
+  --cx-color-dark: #10262e;
+  --cx-color-success: #2e7d4f;
+  --cx-color-info: #0f5c6e;
+  // 4.5:1+ on white and on the off-white background (#b26a00 was 4.24:1)
+  --cx-color-warning: #9a5b00;
+  --cx-color-danger: #b3261e;
+  --casi-amber: #e8a33d;
+  // Text on the dark header: ~13:1 against --cx-color-dark (the petrol primary is only 2:1 there).
+  --casi-on-dark: #e8f1f3;
+  // Text on amber (wordmark badge, hero call to action) and the wordmark on the header band.
+  --casi-on-accent: #10262e;
+  --casi-wordmark: #ffffff;
+  --cx-font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+// Theme switcher high-contrast themes: Spartacus sets their palette on the root component and paints
+// the header in the theme background (white / black), so the CASI-only colours follow that palette
+// instead of the dark band: text in the theme text colour, the amber accent in the theme primary.
+.cx-theme-high-contrast-dark,
+.cx-theme-high-contrast-light {
+  --casi-on-dark: var(--cx-color-text);
+  --casi-amber: var(--cx-color-primary);
+  --casi-on-accent: var(--cx-color-background);
+  --casi-wordmark: var(--cx-color-text);
+}
+
+body {
+  background: var(--cx-color-background);
+}
+
+// Header band: dark petrol with an amber rule underneath.
+header {
+  background: var(--cx-color-dark);
+  border-bottom: 3px solid var(--casi-amber);
+
+  // Every text item that sits directly on the dark band is light, not the petrol link colour:
+  // site links (Quick Order, Find a Store, …), Sign In / Register, the site context and theme labels.
+  .SiteContext,
+  .SiteLinks,
+  .SiteLogin,
+  cx-login,
+  cx-site-context-selector,
+  cx-site-theme-switcher {
+    color: var(--casi-on-dark);
+
+    a,
+    a:visited,
+    label,
+    span:not(.cx-visually-hidden) {
+      color: var(--casi-on-dark);
+    }
+
+    a:hover,
+    a:focus-visible {
+      color: var(--casi-amber);
+      text-decoration: underline;
+    }
+  }
+
+  // The "Hi, <name>" greeting (signed in) sits on the band too; Spartacus colours it as body text.
+  cx-login .cx-login-greet {
+    color: var(--casi-on-dark);
+  }
+
+  // Desktop: the search box label sits on the band. On mobile it drops below the header, so it keeps
+  // the body text colour there.
+  @media (min-width: 768px) {
+    cx-searchbox .cx-input-label {
+      color: var(--casi-on-dark);
+    }
+  }
+
+  // Signed in, cx-login renders the HeaderLinks slot (the My Account flyout) inside itself. The flyout
+  // panel is white, so its items use the body text colour, not the light band colour from above.
+  cx-login cx-navigation-ui .wrapper {
+    a,
+    a:visited,
+    span,
+    button {
+      color: var(--cx-color-text);
+    }
+
+    a:hover,
+    a:focus-visible {
+      color: var(--cx-color-primary);
+    }
+  }
+}
+
+.casi-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--casi-wordmark);
+  text-decoration: none;
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--casi-wordmark);
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--casi-amber);
+    outline-offset: 4px;
+  }
+
+  &__mark {
+    display: inline-grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 6px;
+    background: var(--casi-amber);
+    color: var(--casi-on-accent);
+    font-weight: 800;
+  }
+
+  &__name strong {
+    color: var(--casi-amber);
+    font-weight: 700;
+  }
+}
+
+// Home hero (CMS paragraph with class "casi-hero", see core-customize/casi-data).
+.casi-hero {
+  display: grid;
+  gap: 1rem;
+  padding-block: 3rem;
+  padding-inline: max(16px, 4vw);
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--cx-color-primary) 0%, var(--cx-color-dark) 100%);
+  color: var(--cx-color-inverse);
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    text-wrap: balance;
+  }
+
+  p {
+    max-width: 60ch;
+    margin: 0;
+    color: var(--cx-color-light);
+  }
+
+  a {
+    justify-self: start;
+    padding: 0.65rem 1.4rem;
+    border-radius: 6px;
+    background: var(--casi-amber);
+    color: var(--casi-on-accent);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  // High contrast: the gradient would run into the theme's own colours (in HC-Dark --cx-color-dark is
+  // white, under white text), so the hero becomes a plain outlined panel in the theme palette.
+  .cx-theme-high-contrast-dark &,
+  .cx-theme-high-contrast-light & {
+    background: var(--cx-color-background);
+    border: 2px solid var(--cx-color-text);
+    color: var(--cx-color-text);
+
+    p {
+      color: var(--cx-color-text);
+    }
+  }
+}
+
+// Primary buttons: solid petrol, amber focus ring.
+.btn-primary {
+  background-color: var(--cx-color-primary);
+  border-color: var(--cx-color-primary);
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px var(--casi-amber);
+  }
+}
+
+// Returns section on the order details page (casi-s4-returns).
+.casi-returns {
+  display: grid;
+  gap: 1rem;
+  margin-block: 2rem;
+  padding: 1.25rem;
+  border: 1px solid var(--cx-color-medium);
+  border-radius: 8px;
+  background: var(--cx-color-inverse);
+
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  &__head,
+  &__actions,
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  &__head {
+    justify-content: space-between;
+  }
+
+  &__actions {
+    justify-content: flex-end;
+  }
+
+  &__hint,
+  &__empty,
+  &__code {
+    color: var(--cx-color-secondary);
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: 0.5rem;
+      border-bottom: 1px solid var(--cx-color-light);
+      text-align: start;
+      vertical-align: middle;
+    }
+
+    td:nth-child(2) {
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__name {
+    display: block;
+    font-weight: 600;
+  }
+
+  &__code {
+    font-size: 0.85rem;
+  }
+
+  &__qty {
+    max-width: 6rem;
+  }
+
+  &__list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    padding: 0.75rem 1rem;
+    border-inline-start: 4px solid var(--casi-amber);
+    background: var(--cx-color-background);
+  }
+
+  &__status {
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: var(--cx-color-light);
+    font-size: 0.85rem;
+  }
+
+  &__entries {
+    margin: 0.4rem 0 0;
+    padding-inline-start: 1.1rem;
+  }
+}
+
+// Service tickets in My Account (casi-ssc-tickets): cases in SAP Sales and Service Cloud.
+.casi-tickets {
+  display: grid;
+  gap: 1rem;
+  margin-block: 2rem;
+  padding: 1.25rem;
+  border: 1px solid var(--cx-color-medium);
+  border-radius: 8px;
+  background: var(--cx-color-inverse);
+
+  h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  &__subtitle {
+    margin: 0.5rem 0 0;
+    font-size: 1.1rem;
+  }
+
+  &__head,
+  &__actions,
+  &__author {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  &__head {
+    justify-content: space-between;
+  }
+
+  &__actions {
+    justify-content: flex-end;
+  }
+
+  &__hint {
+    margin: 0;
+    color: var(--cx-color-secondary);
+  }
+
+  &__error {
+    margin: 0;
+    color: var(--cx-color-danger);
+    font-weight: 600;
+  }
+
+  &__back {
+    justify-self: start;
+    font-weight: 600;
+
+    &::before {
+      content: '\2039\00a0';
+    }
+  }
+
+  &__scroll {
+    overflow-x: auto;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: 0.6rem 0.5rem;
+      border-bottom: 1px solid var(--cx-color-light);
+      text-align: start;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--cx-color-secondary);
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    td:first-child {
+      font-variant-numeric: tabular-nums;
+    }
+
+    td:nth-child(2) {
+      min-width: 14rem;
+      font-weight: 600;
+    }
+
+    a {
+      text-decoration: underline;
+    }
+  }
+
+  // "Ticket" in front of the number where the column headings are not shown (narrow screens)
+  &__label {
+    display: none;
+  }
+
+  // Narrow screens: one ticket per block, subject and status first, the rest on a second line
+  @media (max-width: 767px) {
+    &__table {
+      thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      tbody,
+      tr {
+        display: grid;
+      }
+
+      tr {
+        grid-template-columns: auto 1fr auto;
+        gap: 0.25rem 0.75rem;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--cx-color-light);
+        color: var(--cx-color-secondary);
+        font-size: 0.9rem;
+      }
+
+      td {
+        padding: 0;
+        border: 0;
+      }
+
+      td:nth-child(2) {
+        grid-area: 1 / 1 / 2 / 3;
+        min-width: 0;
+        color: var(--cx-color-text);
+        font-size: 1rem;
+      }
+
+      td:nth-child(4) {
+        grid-area: 1 / 3;
+        justify-self: end;
+      }
+
+      td:nth-child(1) {
+        grid-area: 2 / 1;
+      }
+
+      td:nth-child(3) {
+        grid-area: 2 / 2;
+      }
+
+      td:nth-child(5) {
+        grid-area: 2 / 3;
+        text-align: end;
+      }
+    }
+
+    &__label {
+      display: inline;
+    }
+  }
+
+  &__status {
+    display: inline-block;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: var(--cx-color-light);
+    font-size: 0.85rem;
+    white-space: nowrap;
+
+    &[data-status='COMPLETED'],
+    &[data-status='CLOSED'] {
+      background: transparent;
+      box-shadow: inset 0 0 0 1px var(--cx-color-medium);
+      color: var(--cx-color-secondary);
+    }
+  }
+
+  &__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    margin: 0;
+
+    dt {
+      color: var(--cx-color-secondary);
+      font-size: 0.85rem;
+      font-weight: 400;
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  &__messages {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__message {
+    max-width: 46rem;
+    padding: 0.75rem 1rem;
+    border-inline-start: 4px solid var(--cx-color-medium);
+    background: var(--cx-color-background);
+
+    &--own {
+      border-inline-start-color: var(--casi-amber);
+    }
+  }
+
+  &__author {
+    gap: 0.25rem 0.75rem;
+    margin: 0 0 0.35rem;
+    color: var(--cx-color-secondary);
+    font-size: 0.85rem;
+
+    strong {
+      color: var(--cx-color-text);
+      font-size: 1rem;
+    }
+  }
+
+  &__text {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  &__form {
+    display: grid;
+    gap: 0.4rem;
+    max-width: 46rem;
+
+    label {
+      margin: 0.5rem 0 0;
+      font-weight: 600;
+    }
+  }
+}
+
+// Customer Service page: tabs (casi-service-hub) and document tables (casi-documents).
+.casi-hub {
+  margin-block: 2rem -1rem;
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: block;
+    padding: 0.45rem 1rem;
+    border: 1px solid var(--cx-color-medium);
+    border-radius: 999px;
+    background: var(--cx-color-inverse);
+    color: var(--cx-color-text);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--cx-color-primary);
+    }
+
+    &[aria-current='page'] {
+      border-color: var(--cx-color-primary);
+      background: var(--cx-color-primary);
+      color: var(--cx-color-inverse);
+    }
+  }
+}
+
+.casi-tickets {
+  &__about {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-inline-start: 4px solid var(--casi-amber);
+    background: var(--cx-color-background);
+
+    a {
+      text-decoration: underline;
+    }
+  }
+
+  &__ref {
+    display: block;
+    color: var(--cx-color-secondary);
+    font-size: 0.85rem;
+    font-weight: 400;
+  }
+
+  &__actions--start {
+    justify-content: flex-start;
+  }
+}
+
+.casi-documents__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.6rem 0.5rem;
+    border-bottom: 1px solid var(--cx-color-light);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  th {
+    color: var(--cx-color-secondary);
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  td:first-child {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  a {
+    text-decoration: underline;
+    white-space: nowrap;
+  }
+
+  // Narrow screens: one document per block, each value with its column heading in front
+  @media (max-width: 767px) {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    tbody,
+    tr,
+    td {
+      display: block;
+    }
+
+    tr {
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--cx-color-light);
+    }
+
+    // a value the document does not have is left out, not shown as a heading without a value
+    .casi-documents__blank {
+      display: none;
+    }
+
+    td {
+      padding: 0.1rem 0;
+      border: 0;
+
+      &[data-label]::before {
+        content: attr(data-label) ': ';
+        color: var(--cx-color-secondary);
+        font-weight: 400;
+      }
+
+    }
+  }
+}
+
+// Company registration (casi-org-registration) on /login/register.
+.casi-registration {
+  max-width: 52rem;
+  margin-inline: auto;
+
+  &__lead {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  &__form {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  fieldset {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  legend {
+    grid-column: 1 / -1;
+    margin: 0 0 0.25rem;
+    padding: 0 0 0.35rem;
+    border-bottom: 1px solid var(--cx-color-light);
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  &__field {
+    display: grid;
+    align-content: start;
+    gap: 0.3rem;
+    grid-column: span 2;
+
+    &--wide {
+      grid-column: 1 / -1;
+    }
+
+    &--short {
+      grid-column: span 1;
+    }
+
+    label {
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .casi-tickets__hint {
+      font-size: 0.85rem;
+    }
+  }
+
+  @media (max-width: 575px) {
+    fieldset {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &__field {
+      grid-column: 1 / -1;
+
+      &--short {
+        grid-column: span 1;
+      }
+    }
+  }
+
+  &__steps {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: grid;
+      gap: 0.1rem;
+      padding: 0.6rem 0.9rem;
+      border-inline-start: 4px solid var(--cx-color-success);
+      background: var(--cx-color-background);
+    }
+  }
+
+  &__step--failed {
+    border-inline-start-color: var(--cx-color-danger);
+  }
+}
+
+// "Awaiting approval" banner under the header (casi-approval-banner).
+.casi-approval-banner {
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--cx-color-medium);
+  background: var(--cx-color-light);
+  color: var(--cx-color-text);
+  text-align: center;
+
+  p {
+    max-width: 60rem;
+    margin: 0 auto;
+  }
+
+  strong {
+    margin-inline-end: 0.35rem;
+  }
+}
+
+// Plan picker of a product sold as a bundle (casi-bundle-picker), in front of the product page's add-to-cart.
+// While it is shown, the shop's own add-to-cart is hidden: it would add the product outside its bundle.
+cx-page-slot:has(.casi-bundle) cx-add-to-cart {
+  display: none;
+}
+
+// The same product as an entry of a product list or grid (casi-bundle-list-action): "Bundle" and a button to
+// its product page, where the plan is chosen, instead of the entry's own add-to-cart.
+cx-product-list-item:has(.casi-bundle-list) cx-add-to-cart,
+cx-product-grid-item:has(.casi-bundle-list) cx-add-to-cart {
+  display: none;
+}
+
+// A bundle's lines in the cart (casi-bundle-cart-line): they go together. The line's own "Remove" is hidden
+// (the product's line has "Remove bundle" instead) and the quantity is fixed: Commerce refuses any other.
+.cx-item-list-row:has(.casi-bundle-line-locked) {
+  .cx-remove-btn {
+    display: none;
+  }
+
+  cx-item-counter {
+    pointer-events: none;
+
+    button {
+      display: none;
+    }
+
+    input {
+      border-color: transparent;
+      background: transparent;
+    }
+  }
+}
+
+.casi-bundle-line {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+
+  p {
+    margin: 0 0 0.35rem;
+    color: var(--cx-color-secondary);
+  }
+
+  .casi-bundle-remove {
+    padding-left: 0;
+  }
+}
+
+// the "Bundle" tag, in lists and in the cart
+.casi-bundle-line .casi-bundle-badge {
+  display: inline-block;
+  margin-right: 0.35rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--cx-color-primary);
+  color: var(--cx-color-inverse);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.casi-bundle-list {
+  margin: 0 0 0.75rem;
+
+  .casi-bundle-list-note {
+    margin: 0 0 0.6rem;
+    color: var(--cx-color-secondary);
+    font-size: 0.9rem;
+  }
+
+  .casi-bundle-badge {
+    display: inline-block;
+    margin-right: 0.35rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: var(--cx-color-primary);
+    color: var(--cx-color-inverse);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+}
+
+.casi-bundle {
+  margin: 1rem 0 1.5rem;
+  padding: 0 1.25rem;
+
+  h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  fieldset {
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .casi-bundle-intro,
+  .casi-bundle-hint {
+    margin: 0 0 0.85rem;
+    color: var(--cx-color-secondary);
+  }
+
+  .casi-bundle-hint {
+    margin-top: 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  .casi-bundle-plan {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin: 0 0 0.5rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--cx-color-medium);
+    border-radius: 6px;
+    background: var(--cx-color-inverse);
+    cursor: pointer;
+
+    &.is-selected {
+      border-color: var(--cx-color-primary);
+      box-shadow: inset 0 0 0 1px var(--cx-color-primary);
+    }
+
+    input {
+      flex: none;
+      margin-top: 0.25rem;
+    }
+  }
+
+  .casi-bundle-plan-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .casi-bundle-plan-name {
+    font-weight: 600;
+  }
+
+  .casi-bundle-plan-summary {
+    color: var(--cx-color-secondary);
+    font-size: 0.9rem;
+  }
+
+  .casi-bundle-plan-price {
+    flex: none;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .casi-bundle-total {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 0.85rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--cx-color-medium);
+
+    strong {
+      font-size: 1.15rem;
+    }
+  }
+
+  .casi-bundle-added,
+  .casi-bundle-error {
+    margin: 0.85rem 0 0;
+    padding: 0.6rem 0.8rem;
+    border-radius: 6px;
+    background: var(--cx-color-light);
+  }
+
+  .casi-bundle-error {
+    border-inline-start: 4px solid var(--cx-color-danger);
+  }
+
+  .casi-bundle-added {
+    border-inline-start: 4px solid var(--cx-color-success);
+
+    a {
+      margin-inline-start: 0.35rem;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+  }
+}
+
+// ---- CASI Direct only: newsletter sign-up (footer), confirmation page, guest offer on the order confirmation ----
+.casi-newsletter {
+  max-width: 28rem;
+  padding: 1rem 0;
+  color: var(--casi-on-dark);
+  h3 { font-size: 1.1rem; color: inherit; }
+  label { display: block; margin-bottom: 0.4rem; }
+  .casi-newsletter-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .casi-newsletter-row input { flex: 1 1 12rem; min-width: 0; }
+  .casi-newsletter-hint { font-size: 0.85rem; margin: 0.4rem 0 0; opacity: 0.9; }
+}
+.casi-newsletter-error { color: var(--cx-color-danger); margin-top: 0.4rem; }
+.casi-newsletter .casi-newsletter-error { color: var(--casi-amber); }
+.casi-newsletter-confirm { max-width: 40rem; margin: 2rem auto; }
+.casi-guest-newsletter {
+  max-width: 40rem;
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--cx-color-medium);
+  border-radius: 0.5rem;
+  background: var(--cx-color-inverse);
+}

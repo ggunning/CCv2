@@ -33,14 +33,16 @@
 // Re-runnable. Run in HAC scripting with commit OFF first (rolls back), then commit ON.
 
 // ----------------------------------------------------------------------------------------- settings
-// Sites that need sign-in. Empty list = every active CMSSite whose uid ends in "-spa".
+// Sites that need sign-in. Empty list = every active CMSSite whose uid ends in "-spa", plus OTHER_SITES.
 def SITES = []
+// Spartacus sites whose uid does not end in "-spa" (CASI Direct)
+def OTHER_SITES = ['casidirect']
 // Site -> first label of the storefront host that should open it in SmartEdit (e.g. 'casishop' for
 // https://casishop.<env domain>). Entries whose host is not a storefront endpoint here are skipped.
-def PREVIEW_HOSTS = ['casi-spa': 'casishop']
+def PREVIEW_HOSTS = ['casi-spa': 'casishop', 'casidirect': 'casidirect']
 // JS storefront apps (js-storefront/manifest.json) whose host https://<app>.<env domain> gets sign-in.
 // The host only answers once Cloud Portal has a JS storefront endpoint for it (no endpoint = TLS error).
-def APP_HOSTS = ['dynamicb2cstore', 'dynamicb2bstore', 'spartacusstore', 'b2bspastore', 'apparelstore', 'casishop', 'pulsestore']
+def APP_HOSTS = ['dynamicb2cstore', 'dynamicb2bstore', 'spartacusstore', 'b2bspastore', 'apparelstore', 'casishop', 'pulsestore', 'casidirect']
 // SmartEdit hosts besides this environment's backoffice (ccv2.services.backoffice.url.0).
 def SMARTEDIT_EXTRA_HOSTS = ['https://localhost:9002']
 // Extra origins, e.g. local development.
@@ -63,8 +65,9 @@ def jsHosts = (endpointHosts + APP_HOSTS.collect { 'https://' + it + '.' + envDo
 def HOSTS = (jsHosts + EXTRA_HOSTS).unique()
 out << 'storefront hosts (this environment): ' + jsHosts.join(', ')
 
-def sites = SITES ?: flexibleSearchService.search(
-        "SELECT {pk} FROM {CMSSite} WHERE {active}=1 AND {uid} LIKE '%-spa'").result*.uid.sort()
+def sites = SITES ?: (flexibleSearchService.search(
+        "SELECT {pk} FROM {CMSSite} WHERE {active}=1 AND {uid} LIKE '%-spa'").result*.uid +
+        OTHER_SITES.findAll { uid -> flexibleSearchService.search("SELECT {pk} FROM {CMSSite} WHERE {active}=1 AND {uid}=?u", [u: uid]).result }).unique().sort()
 out << 'sites: ' + sites.join(', ')
 
 // Login page hosts allowed at startup (same parsing as the authorization server: comma list, each

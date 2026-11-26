@@ -1,4 +1,95 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<!-- No new types: tickets live in Sales and Service Cloud, not in Commerce. -->
+<!--
+ Tickets live in Sales and Service Cloud, not in Commerce. The types below are for CASI Direct (the B2C shop):
+  - CasiNewsletterSubscription: an email address that asked for the newsletter without an account (double opt-in).
+  - Order.casiS4*: what happened when the order was sent to SAP S/4HANA. CASI Direct sends its orders itself;
+    the B2B shop uses SAP S/4HANA Order Management in synchronous mode, which keeps no order in Commerce.
+-->
 <items xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="items.xsd">
+
+    <itemtypes>
+        <itemtype code="Order" autocreate="false" generate="false">
+            <attributes>
+                <attribute qualifier="casiS4SalesOrder" type="java.lang.String">
+                    <description>CASI Direct: number of the sales order in SAP S/4HANA</description>
+                    <persistence type="property"/>
+                    <modifiers optional="true"/>
+                </attribute>
+                <attribute qualifier="casiS4SoldTo" type="java.lang.String">
+                    <description>CASI Direct: sold-to party of the S/4 order (the one-time customer for guests)</description>
+                    <persistence type="property"/>
+                    <modifiers optional="true"/>
+                </attribute>
+                <attribute qualifier="casiS4ExportStatus" type="java.lang.String">
+                    <description>CASI Direct: SENT, FAILED or empty (not sent yet)</description>
+                    <persistence type="property"/>
+                    <modifiers optional="true"/>
+                </attribute>
+                <attribute qualifier="casiS4ExportMessage" type="java.lang.String">
+                    <description>CASI Direct: S/4's answer when sending failed</description>
+                    <persistence type="property">
+                        <columntype>
+                            <value>HYBRIS.LONG_STRING</value>
+                        </columntype>
+                    </persistence>
+                    <modifiers optional="true"/>
+                </attribute>
+            </attributes>
+        </itemtype>
+
+        <itemtype code="CasiNewsletterSubscription" extends="GenericItem" autocreate="true" generate="true">
+            <description>CASI Direct: newsletter without an account. Becomes the consent MARKETING_NEWSLETTER when the
+                same email address registers.</description>
+            <deployment table="casinewslettersubs" typecode="25110"/>
+            <attributes>
+                <attribute qualifier="email" type="java.lang.String">
+                    <persistence type="property"/>
+                    <modifiers optional="false" unique="true"/>
+                </attribute>
+                <attribute qualifier="site" type="BaseSite">
+                    <persistence type="property"/>
+                    <modifiers optional="false" unique="true"/>
+                </attribute>
+                <attribute qualifier="status" type="java.lang.String">
+                    <description>PENDING (mail sent, not confirmed), CONFIRMED, UNSUBSCRIBED</description>
+                    <persistence type="property"/>
+                    <modifiers optional="false"/>
+                </attribute>
+                <attribute qualifier="consentTemplateId" type="java.lang.String">
+                    <description>Consent template whose text the visitor agreed to</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="consentTemplateVersion" type="java.lang.Integer">
+                    <description>Version of that text</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="token" type="java.lang.String">
+                    <description>Secret in the confirmation and unsubscribe links</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="source" type="java.lang.String">
+                    <description>Where the visitor subscribed: footer, checkout, ...</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="requestedAt" type="java.util.Date">
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="confirmedAt" type="java.util.Date">
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="unsubscribedAt" type="java.util.Date">
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="customer" type="Customer">
+                    <description>Set when the subscription became the customer's consent</description>
+                    <persistence type="property"/>
+                </attribute>
+            </attributes>
+            <indexes>
+                <index name="casiNewsletterToken">
+                    <key attribute="token"/>
+                </index>
+            </indexes>
+        </itemtype>
+    </itemtypes>
 </items>

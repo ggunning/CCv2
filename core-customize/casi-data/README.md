@@ -173,6 +173,70 @@ for the S/4 communication user (SAP_COM_0008), and the Sales and Service Cloud d
 Known limits: a new S/4 customer has no company-code data in BE6, so ordering may stop in S/4; there is
 no check that the VAT ID is real; test data cannot be deleted from S/4.
 
+## CASI Direct (B2C version, built 2026-11-26)
+
+The consumer version of the CASI Shop: site and store `casidirect`, content cloned from the B2C sample
+`electronics-spaContentCatalog`, the same products (`casiProductCatalog`) with **gross** prices, plain Commerce
+registration (no SAP Customer Data Cloud), guest checkout. Storefront app `js-storefront/casidirect` (Cloud Portal
+endpoint named `casidirect`). Code in extension `casiserviceocc`, package `com.casi.serviceocc.direct`; settings
+`casiserviceocc.direct.*` in its project.properties.
+
+| Who | Commerce | S/4 BE6 | Sales and Service Cloud |
+|---|---|---|---|
+| Guest | guest checkout | order on the one-time customer **1000029** (account group CPD), name/address/email on the order | none |
+| Newsletter only | `CasiNewsletterSubscription`, double opt-in | none | none |
+| Account | Commerce customer (registration, or a guest keeps the account after checkout) | own business partner (person, FLCU00/FLCU01), sales area copied from reference customer 1000002; number in `Customer.customerID` | individual customer, S/4 number as external ID |
+
+**Orders.** The B2B store uses SAP S/4HANA Order Management in synchronous mode, which keeps no order in Commerce
+and reads history from S/4 by sold-to. CASI Direct switches it off (20) and sends orders itself:
+`DirectSubmitOrderListener` (SubmitOrderEvent) -> `DirectOrderExporter` -> `API_SALES_ORDER_SRV` through
+`s4omOrderDestination`. Guests: sold-to 1000029, partners AG/WE with `to_Address` (name in `OrganizationName1`;
+S/4 ignores `AddresseeFullName` on create). Consumers with an account: their own customer, ship-to address from
+checkout. Result on the order: `casiS4SalesOrder`, `casiS4SoldTo`, `casiS4ExportStatus` (SENT/FAILED),
+`casiS4ExportMessage`. Re-send a failed one in HAC: `spring.getBean('casiDirectOrderExporter').export(order)`.
+Prices in S/4 come from S/4 pricing, as in the B2B shop. Guest orders do not reach Sales and Service Cloud
+(1000029 has no account there).
+
+**Accounts.** `ConsumerAccountService.ensureAccount` (repeatable): S/4 business partner, then SSC individual customer
+(`individual-customer-service`, email in `defaultCommunication.eMail`), then a confirmed newsletter subscription
+of the same address becomes consent `MARKETING_NEWSLETTER`. Runs on `RegisterEvent` (`DirectRegisterListener`),
+before a consumer's order is sent, and on `POST /{site}/users/{userId}/casiaccount` (the storefront calls it after
+a guest kept their account; `GET` says whether the account is linked).
+
+**Newsletter** (public): `POST /{site}/newsletter {email, source}` -> 202 and a confirmation mail;
+`POST /{site}/newsletter/confirm {token}`; `POST /{site}/newsletter/unsubscribe {token}`. Links:
+`website.{site}.https` + `/newsletter/confirm?token=...`, or `https://{site}.{environment domain}/{site}/en/EUR/...`
+when that property is not set. Mail through the environment's SMTP settings (`casi mail`).
+
+**Storefront** `js-storefront/casidirect` (from dynamicb2cstore, site fixed to `casidirect`, CASI theme): `src/app/casi/direct`
+= newsletter box (flex `CasiNewsletterSignupComponent`), confirmation page (flex `CasiNewsletterConfirmComponent`),
+"send me the newsletter" for guests on the order confirmation, and a header component that calls `casiaccount`
+once someone is signed in; service hub, tickets and bundle picker copied from casishop. Cloud Portal: JS storefront
+endpoint named `casidirect` on each environment (the storefront host must be `https://casidirect.<domain>`).
+
+**Self-service.** `CustomerContext.isConsumer()`: invoices and returns are found through the S/4 order numbers of
+the consumer's Commerce orders (orders placed as a guest belong to 1000029 in S/4); kinds in
+`casiserviceocc.direct.documents` (default `invoices,returns`). Tickets use the individual customer.
+
+**Data scripts, in this order** (shared scripts run with `def` overrides; their defaults are the B2B values): LandscapeCommander runs them as
+steps `dstore` ... `dsender` of `python main.py casi run --env d1|d2|d3` (status: `casi status`), after the B2B steps:
+
+| # | Script | Overrides for CASI Direct |
+|---|---|---|
+| 1 | `01_catalog_products.impex` (now also the gross price rows) | - |
+| 2 | `18_casidirect_store.impex` | - |
+| 3 | `02_content_clone.groovy` | `FROM_CATALOG='electronics-spaContentCatalog'`, `TGT='casidirectContentCatalog'`, `TGT_NAME='CASI Direct Content Catalog'` |
+| 4 | `19_casidirect_site.impex` (site + consent templates) | - |
+| 5 | `04b_solr.groovy`, then again with `INDEX=true` | `NAME='casidirectIndex'`, `STORE='casidirect'`, `PREFIX='casidirect'`, `DESCRIPTION='CASI Direct search'` |
+| 6 | `14_site_setup.groovy` | `STORE='casidirect'`, `SITE='casidirect'`, `CONTENT_CATALOG='casidirectContentCatalog'`, `INDEX='casidirectIndex'`, `PROMOTION_GROUP='casidirectPromoGrp'` |
+| 7 | `05_casi_retarget.groovy` | `CONTENT_CATALOG='casidirectContentCatalog'`, `SITE='casidirect'`, `ADD_RETURNS=false`, `EXTRA_DROP=['MerchandisingCarouselComponent']`, consumer `HERO_TITLE`/`HERO_TEXT` |
+| 8 | `sodastream-data/01_storefront_signin_and_smartedit.groovy` (knows `casidirect` now) | - |
+| 9 | `20_casidirect_setup.groovy` (SAP store configuration, S/4OM off) | - |
+| 10 | mail sender on the casidirect email pages (`casi mail`, content catalog casidirectContentCatalog) | - |
+
+S/4 master data (created 2026-11-26): one-time customer 1000029 "CASI Direct One-Time Customer" (grouping CPDN ->
+account group CPD, DE10/10/10, TTX1=1, no blocks). TEST data: SSC individual customer 1000060 (external ID TEST-CD-0001).
+
 ## Gotchas found on supernova
 
 - CCv2's XSS filter strips request text like `src=...` from HAC calls: never name a Groovy variable

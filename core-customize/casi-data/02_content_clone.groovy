@@ -9,6 +9,7 @@ import de.hybris.platform.cms2.model.contents.ContentCatalogModel
 
 def FROM_CATALOG = 'powertools-spaContentCatalog'
 def TGT = 'casiContentCatalog'
+def TGT_NAME = 'CASI Content Catalog'   // CASI Direct: casidirectContentCatalog cloned from electronics-spaContentCatalog
 def STAGE = 'all'   // all | catalog | templates | components | slots | pages | bindings | nav | dedupe
 
 def fromCv = catalogVersionService.getCatalogVersion(FROM_CATALOG, 'Online')
@@ -20,7 +21,7 @@ def tgtCatalog = flexibleSearchService.search("SELECT {pk} FROM {ContentCatalog}
 if (!tgtCatalog) {
   tgtCatalog = modelService.create(ContentCatalogModel)
   tgtCatalog.id = TGT
-  tgtCatalog.setName('CASI Content Catalog', Locale.ENGLISH)
+  tgtCatalog.setName(TGT_NAME, Locale.ENGLISH)
   modelService.save(tgtCatalog)
   log << 'created catalog ' + TGT
 }

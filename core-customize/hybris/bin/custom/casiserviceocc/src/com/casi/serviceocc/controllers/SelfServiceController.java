@@ -6,6 +6,7 @@ import com.casi.serviceocc.CustomerContext;
 import com.casi.serviceocc.ssc.SscCaseClient;
 import com.casi.serviceocc.ssc.SscCaseClient.SscException;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import de.hybris.platform.util.Config;
 
 import java.time.Instant;
@@ -49,6 +50,7 @@ public class SelfServiceController
 	private static final String SSC = "SAP Sales and Service Cloud";
 	private static final Pattern ODATA_DATE = Pattern.compile("/Date\\((-?\\d+)");
 	private static final String DEFAULT_KINDS = "products,installedbase,invoices,returns,quotations,sscorders";
+	private static final String DEFAULT_CONSUMER_KINDS = "invoices,returns";
 	private static final List<Source> SOURCES = sources();
 
 	private CustomerContext customerContext;
@@ -194,9 +196,13 @@ public class SelfServiceController
 	{
 		try
 		{
-			customerContext.customerNumber();
+			final boolean consumer = customerContext.isConsumer();
+			if (!consumer)
+			{
+				customerContext.customerNumber();
+			}
 			final List<Map<String, Object>> kinds = new ArrayList<>();
-			for (final Source source : offered())
+			for (final Source source : offered(consumer))
 			{
 				final Map<String, Object> kind = new LinkedHashMap<>();
 				kind.put("key", source.key);
@@ -228,6 +234,15 @@ public class SelfServiceController
 	{
 		try
 		{
+			if (customerContext.isConsumer())
+			{
+				// Consumers pay at checkout; nobody approves them.
+				final Map<String, Object> body = new LinkedHashMap<>();
+				body.put("customer", customerContext.consumerNumber());
+				body.put("pending", false);
+				body.put("known", true);
+				return ResponseEntity.ok(body);
+			}
 			final String customer = customerContext.customerNumber();
 			boolean pending = false;
 			boolean known = true;
@@ -262,7 +277,8 @@ public class SelfServiceController
 			@PathVariable("userId") final String userId, @PathVariable("kind") final String kind)
 	{
 		Source source = null;
-		for (final Source candidate : offered())
+		final boolean consumer = customerContext.isConsumer();
+		for (final Source candidate : offered(consumer))
 		{
 			if (candidate.key.equals(kind))
 			{
@@ -275,7 +291,7 @@ public class SelfServiceController
 		}
 		try
 		{
-			final JsonNode rows = S4.equals(source.system) ? s4Rows(source) : sscRows(source);
+			final JsonNode rows = S4.equals(source.system) ? (consumer ? consumerS4Rows(source) : s4Rows(source)) : sscRows(source);
 			final List<Map<String, Object>> columns = new ArrayList<>();
 			for (final Column column : source.columns)
 			{
@@ -328,6 +344,57 @@ public class SelfServiceController
 				+ "&$filter=" + SscCaseClient.encode(filter)).path("results");
 	}
 
+	/**
+	 * S/4 documents of a CASI Direct consumer, found through the S/4 orders of their Commerce orders: orders placed as
+	 * a guest belong to the one-time customer in S/4, so their customer number alone would miss them.
+	 * Invoices: billing document items whose SalesDocument is one of the orders, then those invoices.
+	 * Returns: returns that refer to one of the orders. Other S/4 kinds: by the consumer's own customer number.
+	 */
+	private JsonNode consumerS4Rows(final Source source)
+	{
+		final String destination = Config.getString("casiserviceocc.destination." + source.key, source.destination);
+		final List<String> orders = customerContext.consumerOrderNumbers();
+		final String query = "?$format=json&$top=100&$orderby=" + SscCaseClient.encode(source.orderBy) + "&$filter=";
+		if ("invoices".equals(source.key))
+		{
+			if (orders.isEmpty())
+			{
+				return JsonNodeFactory.instance.arrayNode();
+			}
+			final List<String> invoices = new ArrayList<>();
+			for (final JsonNode item : s4Client.get(destination, "A_BillingDocumentItem?$format=json&$top=500&$select=BillingDocument&$filter="
+					+ SscCaseClient.encode(anyOf("SalesDocument", orders))).path("results"))
+			{
+				final String invoice = item.path("BillingDocument").asText("");
+				if (!invoice.isEmpty() && !invoices.contains(invoice))
+				{
+					invoices.add(invoice);
+				}
+			}
+			return invoices.isEmpty() ? JsonNodeFactory.instance.arrayNode()
+					: s4Client.get(destination, source.path + query + SscCaseClient.encode(anyOf("BillingDocument", invoices))).path("results");
+		}
+		if ("returns".equals(source.key))
+		{
+			return orders.isEmpty() ? JsonNodeFactory.instance.arrayNode()
+					: s4Client.get(destination, source.path + query + SscCaseClient.encode(anyOf("ReferenceSDDocument", orders))).path("results");
+		}
+		final String own = customerContext.consumerNumber();
+		return own == null ? JsonNodeFactory.instance.arrayNode()
+				: s4Client.get(destination, source.path + query + SscCaseClient.encode(source.companyFilter.replace("{company}", own))).path("results");
+	}
+
+	/** "field eq 'a' or field eq 'b' ..." (values are S/4 document numbers, checked by CustomerContext). */
+	private static String anyOf(final String field, final List<String> values)
+	{
+		final StringBuilder filter = new StringBuilder();
+		for (final String value : values)
+		{
+			filter.append(filter.length() == 0 ? "" : " or ").append(field).append(" eq '").append(value).append('\'');
+		}
+		return filter.toString();
+	}
+
 	private JsonNode sscRows(final Source source)
 	{
 		final String filter = source.companyFilter.replace("{company}", customerContext.account().get("id"));
@@ -335,11 +402,16 @@ public class SelfServiceController
 				+ SscCaseClient.encode(filter));
 	}
 
-	/** The sources named in casiserviceocc.documents, in that order. */
-	private static List<Source> offered()
+	/**
+	 * The sources named in casiserviceocc.documents (B2B) or casiserviceocc.direct.documents (CASI Direct consumers),
+	 * in that order.
+	 */
+	private static List<Source> offered(final boolean consumer)
 	{
 		final List<Source> offered = new ArrayList<>();
-		for (final String key : Config.getString("casiserviceocc.documents", DEFAULT_KINDS).split(","))
+		final String kinds = consumer ? Config.getString("casiserviceocc.direct.documents", DEFAULT_CONSUMER_KINDS)
+				: Config.getString("casiserviceocc.documents", DEFAULT_KINDS);
+		for (final String key : kinds.split(","))
 		{
 			for (final Source source : SOURCES)
 			{

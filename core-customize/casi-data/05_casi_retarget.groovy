@@ -10,8 +10,17 @@ import de.hybris.platform.cms2.model.navigation.CMSNavigationNodeModel
 import de.hybris.platform.cms2.model.navigation.CMSNavigationEntryModel
 import de.hybris.platform.cms2.model.contents.components.CMSFlexComponentModel
 
-def cv = catalogVersionService.getCatalogVersion('casiContentCatalog', 'Online')
-def productCv = catalogVersionService.getCatalogVersion('casiProductCatalog', 'Online')
+// CASI Direct runs this on its own clone (of electronics-spa) with its own values.
+def CONTENT_CATALOG = 'casiContentCatalog'
+def PRODUCT_CATALOG = 'casiProductCatalog'
+def SITE = 'casi-spa'
+def HERO_TITLE = 'Basic Ontology: one shared language for your business'
+// one line each: `casi run` replaces a whole `def NAME = ...` line
+def HERO_TEXT = 'Customers, products, orders and returns, modelled once and used everywhere. Ships as a boxed set with a printed reference and USB media; add a service plan for a year of updates and expert support.'
+def ADD_RETURNS = true   // CasiS4ReturnsComponent on the order details page (casireturnsocc)
+def EXTRA_DROP = []      // more component types to drop from the homepage (CASI Direct: the electronics merchandising carousel)
+def cv = catalogVersionService.getCatalogVersion(CONTENT_CATALOG, 'Online')
+def productCv = catalogVersionService.getCatalogVersion(PRODUCT_CATALOG, 'Online')
 def EN = Locale.ENGLISH
 def out = []
 def find = { String type, String uid -> flexibleSearchService.search("SELECT {pk} FROM {" + type + "} WHERE {uid}=?u AND {catalogVersion}=?cv", [u: uid, cv: cv]).result[0] }
@@ -35,13 +44,11 @@ inCv('CategoryNavigationComponent').each { c -> c.navigationNode = root; c.name 
 // 2. homepage hero ----------------------------------------------------------------------
 def hero = upsert(CMSParagraphComponentModel, 'CMSParagraphComponent', 'CasiHeroParagraph') { p ->
   p.name = 'CASI hero'
-  p.setContent('<div class="casi-hero"><h1>Basic Ontology: one shared language for your business</h1>' +
-    '<p>Customers, products, orders and returns, modelled once and used everywhere. Ships as a boxed set with ' +
-    'a printed reference and USB media; add a service plan for a year of updates and expert support.</p>' +
-    '<a href="/casi-spa/en/EUR/c/casi-all">Shop the Basic Ontology</a></div>', EN)
+  p.setContent('<div class="casi-hero"><h1>' + HERO_TITLE + '</h1><p>' + HERO_TEXT + '</p>' +
+    '<a href="/' + SITE + '/en/EUR/c/casi-all">Shop the Basic Ontology</a></div>', EN)
 }
 def homepage = flexibleSearchService.search("SELECT {pk} FROM {ContentPage} WHERE {uid}='homepage' AND {catalogVersion}=?cv", [cv: cv]).result[0]
-def bannerTypes = ['SimpleResponsiveBannerComponent', 'BannerComponent', 'SimpleBannerComponent', 'RotatingImagesComponent', 'SimpleResponsiveBannerComponent']
+def bannerTypes = ['SimpleResponsiveBannerComponent', 'BannerComponent', 'SimpleBannerComponent', 'RotatingImagesComponent', 'SimpleResponsiveBannerComponent'] + EXTRA_DROP
 def pageSlots = flexibleSearchService.search("SELECT {pk} FROM {ContentSlotForPage} WHERE {page}=?p", [p: homepage]).result.sort(false) { it.position }
 pageSlots.each { b ->
   def slot = b.contentSlot
@@ -62,6 +69,7 @@ inCv('ProductCarouselComponent').each { c -> c.products = casiProducts; c.catego
 out << 'product carousels -> CASI products: ' + inCv('ProductCarouselComponent').size()
 
 // 4. returns on the order details page ------------------------------------------------------
+if (ADD_RETURNS) {
 def returnsComp = upsert(CMSFlexComponentModel, 'CMSFlexComponent', 'CasiS4ReturnsComponent') { c -> c.name = 'CASI S/4 returns'; c.flexType = 'CasiS4ReturnsComponent' }
 def orderPage = flexibleSearchService.search("SELECT {pk} FROM {ContentPage} WHERE {uid}='order' AND {catalogVersion}=?cv", [cv: cv]).result[0]
 def body = flexibleSearchService.search("SELECT {pk} FROM {ContentSlotForPage} WHERE {page}=?p AND {position}='BodyContent'", [p: orderPage]).result[0]?.contentSlot
@@ -73,6 +81,7 @@ if (body) {
   out << 'order page BodyContent -> ' + comps*.uid
 } else {
   out << 'WARN: order page BodyContent slot not found'
+}
 }
 
 println out.join('\n')

@@ -6,6 +6,11 @@
 // Then: store casi -> casiIndex, cache invalidated, full index. Run in HAC scripting, commit ON.
 
 def NAME = 'casiIndex'
+// CASI Direct runs this with its own values (its prices are gross, so it needs its own index)
+def STORE = 'casi'
+def PRODUCT_CATALOG = 'casiProductCatalog'
+def PREFIX = 'casi'
+def DESCRIPTION = 'CASI Shop search'
 def pt = flexibleSearchService.search("SELECT {pk} FROM {SolrFacetSearchConfig} WHERE {name}='powertoolsIndex'").result[0]
 def ptType = pt.solrIndexedTypes[0]
 def propType = ptType.solrIndexedProperties.collectEntries { [(it.type.code): it.type] }
@@ -17,16 +22,16 @@ def postfix = ptTemplate.searchQueryProperties.find { it.ftsWildcardQueryType }?
 
 def cfg = flexibleSearchService.search("SELECT {pk} FROM {SolrFacetSearchConfig} WHERE {name}=?n", [n: NAME]).result[0]
 if (!cfg) {
-  def casiOnline = catalogVersionService.getCatalogVersion('casiProductCatalog', 'Online')
+  def casiOnline = catalogVersionService.getCatalogVersion(PRODUCT_CATALOG, 'Online')
   cfg = modelService.create('SolrFacetSearchConfig')
-  cfg.name = NAME; cfg.description = 'CASI Shop search'; cfg.indexNamePrefix = 'casi'
+  cfg.name = NAME; cfg.description = DESCRIPTION; cfg.indexNamePrefix = PREFIX
   cfg.solrServerConfig = pt.solrServerConfig; cfg.solrSearchConfig = pt.solrSearchConfig; cfg.solrIndexConfig = pt.solrIndexConfig
   cfg.languages = [commonI18NService.getLanguage('en')]
   cfg.currencies = [commonI18NService.getCurrency('EUR')]
   cfg.catalogVersions = [casiOnline]
 
   def type = modelService.create('SolrIndexedType')
-  type.identifier = 'casiProductType'; type.type = typeService.getComposedTypeForCode('Product'); type.variant = false
+  type.identifier = PREFIX + 'ProductType'; type.type = typeService.getComposedTypeForCode('Product'); type.variant = false
   type.solrFacetSearchConfig = cfg
   cfg.solrIndexedTypes = [type]
 
@@ -67,8 +72,8 @@ if (!cfg) {
   }
   type.solrIndexedProperties = props
 
-  def sql = "SELECT {p:PK} FROM {Product AS p JOIN CatalogVersion AS cv ON {p:catalogVersion}={cv:PK} JOIN Catalog AS c ON {cv:catalog}={c:PK}} WHERE {c:id}='casiProductCatalog' AND {cv:version}='Online'"
-  def queries = [['casi-fullQuery', 'full', sql], ['casi-updateQuery', 'update', sql + " AND {p:modifiedtime} >= ?lastIndexTime"]].collect { q ->
+  def sql = "SELECT {p:PK} FROM {Product AS p JOIN CatalogVersion AS cv ON {p:catalogVersion}={cv:PK} JOIN Catalog AS c ON {cv:catalog}={c:PK}} WHERE {c:id}='" + PRODUCT_CATALOG + "' AND {cv:version}='Online'"
+  def queries = [[PREFIX + '-fullQuery', 'full', sql], [PREFIX + '-updateQuery', 'update', sql + " AND {p:modifiedtime} >= ?lastIndexTime"]].collect { q ->
     def iq = modelService.create('SolrIndexerQuery')
     iq.solrIndexedType = type; iq.identifier = q[0]; iq.type = queryType[q[1]]; iq.query = q[2]
     iq.injectCurrentDate = true; iq.injectCurrentTime = true; iq.injectLastIndexTime = true
@@ -108,10 +113,10 @@ if (!cfg) {
   println "${NAME} exists"
 }
 
-def store = baseStoreService.getBaseStoreForUid('casi')
+def store = baseStoreService.getBaseStoreForUid(STORE)
 store.solrFacetSearchConfiguration = cfg
 modelService.save(store)
-println 'store casi -> ' + store.solrFacetSearchConfiguration.name
+println 'store ' + STORE + ' -> ' + store.solrFacetSearchConfiguration.name
 
 // Indexing runs in worker threads that can't see uncommitted data: index in a SECOND run
 // (set INDEX = true) after this one has committed.

@@ -56,13 +56,24 @@ INSERT_UPDATE Product;code[unique=true];name[lang=$lang];summary[lang=$lang];des
 ;CASI-ADV-PLAN-PRM;Advanced Ontology Service Plan - Premium (1 year);Continuous updates and a named expert for the Advanced Ontology.;"One year of continuous ontology updates, a named ontology expert, same-day support, custom extensions to your model and quarterly on-site reviews for your Advanced Ontology.";pieces;approved;casi-all,casi-services;4260000000066
 
 # --- prices (B2B store is net) --------------------------------------------
-INSERT_UPDATE PriceRow;productId[unique=true];currency(isocode)[unique=true];price;unit(code[default=pieces]);net[default=true];minqtd[default=1]
+# net is part of the key: the same products also have the gross rows of CASI Direct (below), and Commerce picks
+# the row whose net flag matches the store (casi: net, casidirect: gross).
+INSERT_UPDATE PriceRow;productId[unique=true];currency(isocode)[unique=true];price;unit(code[default=pieces]);net[default=true,unique=true];minqtd[default=1]
 ;CASI-ONTOLOGY;EUR;55000
 ;CASI-ONTOLOGY-PLAN;EUR;20000
 ;CASI-ONTOLOGY-ADV;EUR;99000
 ;CASI-ADV-PLAN-BAS;EUR;20000
 ;CASI-ADV-PLAN-STD;EUR;40000
 ;CASI-ADV-PLAN-PRM;EUR;88000
+
+# --- gross prices (CASI Direct, the consumer shop: store casidirect is gross) = net + 19 % German VAT ---
+INSERT_UPDATE PriceRow;productId[unique=true];currency(isocode)[unique=true];price;unit(code[default=pieces]);net[default=false,unique=true];minqtd[default=1]
+;CASI-ONTOLOGY;EUR;65450
+;CASI-ONTOLOGY-PLAN;EUR;23800
+;CASI-ONTOLOGY-ADV;EUR;117810
+;CASI-ADV-PLAN-BAS;EUR;23800
+;CASI-ADV-PLAN-STD;EUR;47600
+;CASI-ADV-PLAN-PRM;EUR;104720
 
 # --- stock (the plans are services: give them a large available amount) ----
 INSERT_UPDATE StockLevel;productCode[unique=true];warehouse(code)[unique=true];available;inStockStatus(code)

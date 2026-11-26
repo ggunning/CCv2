@@ -1,0 +1,30 @@
+# CASI Direct (B2C) 18: base store casidirect. Run after 01 (products) and 03 (casi_warehouse).
+#
+# CASI Direct is the consumer version of the CASI Shop: same products (casiProductCatalog), gross prices
+# (20_casidirect_setup.groovy adds them), guest checkout, plain Commerce registration. Orders go to S/4 through
+# casiserviceocc's DirectOrderExporter, not through SAP S/4HANA Order Management, so the order stays in Commerce
+# (order history, guest order page, guest-to-customer upgrade). See casi-data/README.md "CASI Direct".
+# Re-runnable.
+
+$storeUid=casidirect
+$productCatalog=casiProductCatalog
+$lang=en
+
+INSERT_UPDATE BaseStore;uid[unique=true];catalogs(id);currencies(isocode);net;storelocatorDistanceUnit(code);defaultCurrency(isocode);languages(isocode);defaultLanguage(isocode);deliveryCountries(isocode);billingCountries(isocode);submitOrderProcessCode;paymentProvider;pickupInStoreMode(code);customerAllowedToIgnoreSuggestions;expressCheckoutEnabled;checkoutFlowGroup;createReturnProcessCode;warehouses(code)
+;$storeUid;$productCatalog;EUR;false;km;EUR;en;en;DE,AT,CH,FR,NL,BE,GB;DE,AT,CH,FR,NL,BE,GB;order-process;Mockup;DISABLED;true;false;responsiveCheckoutGroup;return-process;casi_warehouse
+
+UPDATE BaseStore;uid[unique=true];name[lang=$lang]
+;$storeUid;"CASI Direct"
+
+# Gross store: the gross delivery modes (EUR values exist in the sample data: 7.99 / 14.99 continental Europe)
+INSERT_UPDATE BaseStore2DeliveryModeRel;source(uid)[unique=true];target(code)[unique=true]
+;$storeUid;standard-gross
+;$storeUid;premium-gross
+
+# Same warehousing set-up as the B2B store (03): availability via the store's ATP formula
+UPDATE BaseStore;uid[unique=true];sourcingConfig(code);defaultAtpFormula(code)
+;$storeUid;Hybris_OMS_Config;Default_Formula
+
+# The warehouse also serves the gross delivery modes (added, the B2B store's net modes stay)
+UPDATE Warehouse;code[unique=true];deliveryModes(code)[mode=append]
+;casi_warehouse;standard-gross,premium-gross

@@ -97,6 +97,20 @@
       "enabledRepositories": [
         "spartacus-dev"
       ]
+    },
+    {
+      "name": "casidirect",
+      "path": "casidirect",
+      "ssr": {
+        "enabled": true,
+        "path": "dist/casidirect/server/server.mjs"
+      },
+      "csr": {
+        "webroot": "dist/casidirect/browser/"
+      },
+      "enabledRepositories": [
+        "spartacus-dev"
+      ]
     }
   ],
   "nodeVersion": "22"

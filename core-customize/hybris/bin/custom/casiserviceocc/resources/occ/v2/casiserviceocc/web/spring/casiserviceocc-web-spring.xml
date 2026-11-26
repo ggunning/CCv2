@@ -10,6 +10,20 @@
     <bean id="casiCustomerContext" class="com.casi.serviceocc.CustomerContext">
         <property name="userService" ref="userService"/>
         <property name="sscClient" ref="casiSscCaseClient"/>
+        <property name="baseSiteService" ref="baseSiteService"/>
+        <property name="flexibleSearchService" ref="flexibleSearchService"/>
+    </bean>
+
+    <!-- CASI Direct (B2C): newsletter with double opt-in (public) and the consumer's S/4 + Sales and Service Cloud accounts -->
+    <bean id="casiNewsletterController" class="com.casi.serviceocc.controllers.NewsletterController">
+        <property name="newsletterService" ref="casiNewsletterService"/>
+        <property name="baseSiteService" ref="baseSiteService"/>
+    </bean>
+
+    <bean id="casiConsumerAccountController" class="com.casi.serviceocc.controllers.ConsumerAccountController">
+        <property name="consumerAccountService" ref="casiConsumerAccountService"/>
+        <property name="userService" ref="userService"/>
+        <property name="baseSiteService" ref="baseSiteService"/>
     </bean>
 
     <bean id="casiSscTicketsController" class="com.casi.serviceocc.controllers.SscTicketsController">

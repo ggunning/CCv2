@@ -12,6 +12,8 @@
         <requires-extension name="commercewebservices"/>
         <requires-extension name="apiregistryservices"/>
         <requires-extension name="b2bcommerce"/>
+        <!-- CASI Direct newsletter mails: the storefront URL of a site (SiteBaseUrlResolutionService) -->
+        <requires-extension name="acceleratorservices"/>
         <!-- the S/4 OData client (casiS4ODataClient) for the documents read from S/4HANA -->
         <requires-extension name="casireturnsocc"/>
         <coremodule generated="true" manager="de.hybris.platform.jalo.extension.GenericManager" packageroot="com.casi.serviceocc"/>
