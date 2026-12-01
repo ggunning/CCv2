@@ -1,0 +1,73 @@
+# CASI Direct (B2C) 22: the consumer shop's own product catalog, casidirectProductCatalog.
+#
+# CASI Direct sells products made for individual users: a starter kit, a handbook, an online course and a
+# personal update plan (and the kit with the plan as one product). The B2B shop keeps casiProductCatalog.
+# Product codes = S/4HANA product IDs in BE6 (my4102318, created 2026-12-01 from LandscapeCommander
+# data/s4hc/casidirect_products.json); unit "pieces" = S/4 EA. S/4 prices them with PPR0 condition records
+# (table 304, DE10/10, net = the gross shop price / 1.19): STARTER 41.18, BOOK 24.37, BUNDLE 66.39,
+# COURSE 83.19, PLAN 32.77. The physical items have item category group NLAG in S/4 (BE6 cannot post stock).
+#
+# Run before 18 (the store lists this catalog) and 19 (the site's default catalog). Re-runnable (INSERT_UPDATE).
+# Taxes, catalog rights and the sync job: 14_site_setup.groovy with PRODUCT_CATALOG=casidirectProductCatalog.
+$catalog=casidirectProductCatalog
+$cvStaged=catalogVersion(catalog(id[default=$catalog]),version[default='Staged'])[unique=true,default=$catalog:Staged]
+$cvOnline=catalogVersion(catalog(id[default=$catalog]),version[default='Online'])[unique=true,default=$catalog:Online]
+$lang=en
+
+INSERT_UPDATE Catalog;id[unique=true];name[lang=$lang];defaultCatalog
+;$catalog;CASI Direct Product Catalog;false
+
+INSERT_UPDATE CatalogVersion;catalog(id)[unique=true];version[unique=true];active;languages(isoCode)
+;$catalog;Staged;false;en
+;$catalog;Online;true;en
+
+# --- categories (Staged + Online) -----------------------------------------
+INSERT_UPDATE Category;code[unique=true];name[lang=$lang];description[lang=$lang];$cvStaged
+;cd-all;All products;Everything in CASI Direct
+;cd-kits;Kits & books;Get started with ontologies at home
+;cd-courses;Courses;Learn ontology modelling online
+;cd-plans;Update plans;A year of updates and help
+INSERT_UPDATE Category;code[unique=true];name[lang=$lang];description[lang=$lang];$cvOnline
+;cd-all;All products;Everything in CASI Direct
+;cd-kits;Kits & books;Get started with ontologies at home
+;cd-courses;Courses;Learn ontology modelling online
+;cd-plans;Update plans;A year of updates and help
+
+INSERT_UPDATE CategoryCategoryRelation;source(code,$cvStaged)[unique=true];target(code,$cvStaged)[unique=true]
+;cd-all;cd-kits
+;cd-all;cd-courses
+;cd-all;cd-plans
+INSERT_UPDATE CategoryCategoryRelation;source(code,$cvOnline)[unique=true];target(code,$cvOnline)[unique=true]
+;cd-all;cd-kits
+;cd-all;cd-courses
+;cd-all;cd-plans
+
+# --- products (Staged + Online) -------------------------------------------
+INSERT_UPDATE Product;code[unique=true];name[lang=$lang];summary[lang=$lang];description[lang=$lang];unit(code);approvalStatus(code);ean;supercategories(code,$cvStaged);$cvStaged
+;CASI-D-STARTER;Personal Ontology Starter Kit;Your first ontology, boxed: a guide, cards and USB media.;"Model the things that matter to you, from a book collection to a small business, with the Personal Ontology Starter Kit: a step-by-step guide, 60 class and relation cards to lay out on the table, and USB media with ready-made templates and the CASI modelling app.";pieces;approved;4260000000103;cd-all,cd-kits
+;CASI-D-BOOK;Ontologies Explained;The handbook: what an ontology is and how to build one.;"Ontologies Explained takes you from the first idea to a working model in twelve short chapters, with examples from everyday life, exercises and a glossary. 240 pages, paperback.";pieces;approved;4260000000110;cd-all,cd-kits
+;CASI-D-BUNDLE;Starter Kit + 1-year Update Plan;The Starter Kit with a year of updates and e-mail help, for less.;"Everything in the Personal Ontology Starter Kit, plus the Personal Update Plan for one year: new templates every quarter and answers to your questions by e-mail. Saves 9 EUR against buying both.";pieces;approved;4260000000127;cd-all,cd-kits,cd-plans
+;CASI-D-COURSE;Ontology Basics Online Course;Twelve months' access to the self-paced online course.;"Ontology Basics is a self-paced online course in 24 short video lessons with quizzes and a final project you can share. Twelve months' access from the day of purchase; a certificate when you finish.";pieces;approved;4260000000134;cd-all,cd-courses
+;CASI-D-PLAN;Personal Update Plan (1 year);A year of new templates and e-mail help for your Starter Kit.;"One year of quarterly template updates for the Personal Ontology Starter Kit and answers to your modelling questions by e-mail, usually within two working days.";pieces;approved;4260000000141;cd-all,cd-plans
+INSERT_UPDATE Product;code[unique=true];name[lang=$lang];summary[lang=$lang];description[lang=$lang];unit(code);approvalStatus(code);ean;supercategories(code,$cvOnline);$cvOnline
+;CASI-D-STARTER;Personal Ontology Starter Kit;Your first ontology, boxed: a guide, cards and USB media.;"Model the things that matter to you, from a book collection to a small business, with the Personal Ontology Starter Kit: a step-by-step guide, 60 class and relation cards to lay out on the table, and USB media with ready-made templates and the CASI modelling app.";pieces;approved;4260000000103;cd-all,cd-kits
+;CASI-D-BOOK;Ontologies Explained;The handbook: what an ontology is and how to build one.;"Ontologies Explained takes you from the first idea to a working model in twelve short chapters, with examples from everyday life, exercises and a glossary. 240 pages, paperback.";pieces;approved;4260000000110;cd-all,cd-kits
+;CASI-D-BUNDLE;Starter Kit + 1-year Update Plan;The Starter Kit with a year of updates and e-mail help, for less.;"Everything in the Personal Ontology Starter Kit, plus the Personal Update Plan for one year: new templates every quarter and answers to your questions by e-mail. Saves 9 EUR against buying both.";pieces;approved;4260000000127;cd-all,cd-kits,cd-plans
+;CASI-D-COURSE;Ontology Basics Online Course;Twelve months' access to the self-paced online course.;"Ontology Basics is a self-paced online course in 24 short video lessons with quizzes and a final project you can share. Twelve months' access from the day of purchase; a certificate when you finish.";pieces;approved;4260000000134;cd-all,cd-courses
+;CASI-D-PLAN;Personal Update Plan (1 year);A year of new templates and e-mail help for your Starter Kit.;"One year of quarterly template updates for the Personal Ontology Starter Kit and answers to your modelling questions by e-mail, usually within two working days.";pieces;approved;4260000000141;cd-all,cd-plans
+
+# --- prices: gross (store casidirect is gross), incl. 19 % German VAT --------------------
+INSERT_UPDATE PriceRow;productId[unique=true];currency(isocode)[unique=true];price;unit(code[default=pieces]);net[default=false,unique=true];minqtd[default=1]
+;CASI-D-STARTER;EUR;49
+;CASI-D-BOOK;EUR;29
+;CASI-D-BUNDLE;EUR;79
+;CASI-D-COURSE;EUR;99
+;CASI-D-PLAN;EUR;39
+
+# --- stock in the CASI warehouse (03); the course and the plan are services -----------
+INSERT_UPDATE StockLevel;productCode[unique=true];warehouse(code)[unique=true];available;inStockStatus(code)
+;CASI-D-STARTER;casi_warehouse;1000;notSpecified
+;CASI-D-BOOK;casi_warehouse;1000;notSpecified
+;CASI-D-BUNDLE;casi_warehouse;1000;notSpecified
+;CASI-D-COURSE;casi_warehouse;99999;forceInStock
+;CASI-D-PLAN;casi_warehouse;99999;forceInStock

@@ -6,7 +6,7 @@
 $site=casidirect
 $store=casidirect
 $contentCatalog=casidirectContentCatalog
-$productCatalog=casiProductCatalog
+$productCatalog=casidirectProductCatalog
 $contentCV=catalogVersion(CatalogVersion.catalog(Catalog.id[default=$contentCatalog]),CatalogVersion.version[default=Online])[default=$contentCatalog:Online]
 $urlPatterns=(?i)^https?://[^/]+(/[^?]*)?\?(.*\&)?(site=$site)(|\&.*)$,(?i)^https?://$site\.[^/]+(|/.*|\?.*)$,(?i)^https?://localhost(:[\d]+)?/rest/.*$,(?i)^https?://[^/]+/$site(|/.*|\?.*|#.*)$
 

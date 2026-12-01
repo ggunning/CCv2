@@ -1,13 +1,13 @@
-# CASI Direct (B2C) 18: base store casidirect. Run after 01 (products) and 03 (casi_warehouse).
+# CASI Direct (B2C) 18: base store casidirect. Run after 22 (its catalog) and 03 (casi_warehouse).
 #
-# CASI Direct is the consumer version of the CASI Shop: same products (casiProductCatalog), gross prices
-# (20_casidirect_setup.groovy adds them), guest checkout, plain Commerce registration. Orders go to S/4 through
+# CASI Direct is the consumer version of the CASI Shop: its own products (casidirectProductCatalog, 22), gross prices
+# (22 has them), guest checkout, plain Commerce registration. Orders go to S/4 through
 # casiserviceocc's DirectOrderExporter, not through SAP S/4HANA Order Management, so the order stays in Commerce
 # (order history, guest order page, guest-to-customer upgrade). See casi-data/README.md "CASI Direct".
 # Re-runnable.
 
 $storeUid=casidirect
-$productCatalog=casiProductCatalog
+$productCatalog=casidirectProductCatalog
 $lang=en
 
 INSERT_UPDATE BaseStore;uid[unique=true];catalogs(id);currencies(isocode);net;storelocatorDistanceUnit(code);defaultCurrency(isocode);languages(isocode);defaultLanguage(isocode);deliveryCountries(isocode);billingCountries(isocode);submitOrderProcessCode;paymentProvider;pickupInStoreMode(code);customerAllowedToIgnoreSuggestions;expressCheckoutEnabled;checkoutFlowGroup;createReturnProcessCode;warehouses(code)

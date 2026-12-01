@@ -176,8 +176,8 @@ no check that the VAT ID is real; test data cannot be deleted from S/4.
 ## CASI Direct (B2C version, built 2026-11-26)
 
 The consumer version of the CASI Shop: site and store `casidirect`, content cloned from the B2C sample
-`electronics-spaContentCatalog`, the same products (`casiProductCatalog`) with **gross** prices, plain Commerce
-registration (no SAP Customer Data Cloud), guest checkout. Storefront app `js-storefront/casidirect` (Cloud Portal
+`electronics-spaContentCatalog`, its own consumer products (`casidirectProductCatalog`, 22, since 2026-12-01) with
+**gross** prices, plain Commerce registration (no SAP Customer Data Cloud), guest checkout. Storefront app `js-storefront/casidirect` (Cloud Portal
 endpoint named `casidirect`). Code in extension `casiserviceocc`, package `com.casi.serviceocc.direct`; settings
 `casiserviceocc.direct.*` in its project.properties.
 
@@ -194,7 +194,7 @@ and reads history from S/4 by sold-to. CASI Direct switches it off (20) and send
 S/4 ignores `AddresseeFullName` on create). Consumers with an account: their own customer, ship-to address from
 checkout. Result on the order: `casiS4SalesOrder`, `casiS4SoldTo`, `casiS4ExportStatus` (SENT/FAILED),
 `casiS4ExportMessage`. Re-send a failed one in HAC: `spring.getBean('casiDirectOrderExporter').export(order)`.
-Prices in S/4 come from S/4 pricing, as in the B2B shop. Guest orders do not reach Sales and Service Cloud
+Prices in S/4 come from S/4 pricing (PPR0 records 6988-6992 for the CASI-D products, net = gross / 1.19), as in the B2B shop. Guest orders do not reach Sales and Service Cloud
 (1000029 has no account there).
 
 **Accounts.** `ConsumerAccountService.ensureAccount` (repeatable): S/4 business partner, then SSC individual customer
@@ -223,19 +223,22 @@ steps `dstore` ... `dsender` of `python main.py casi run --env d1|d2|d3` (status
 
 | # | Script | Overrides for CASI Direct |
 |---|---|---|
-| 1 | `01_catalog_products.impex` (now also the gross price rows) | - |
+| 1 | `22_casidirect_catalog.impex` (consumer products, gross prices, stock) | - |
 | 2 | `18_casidirect_store.impex` | - |
 | 3 | `02_content_clone.groovy` | `FROM_CATALOG='electronics-spaContentCatalog'`, `TGT='casidirectContentCatalog'`, `TGT_NAME='CASI Direct Content Catalog'` |
 | 4 | `19_casidirect_site.impex` (site + consent templates) | - |
-| 5 | `04b_solr.groovy`, then again with `INDEX=true` | `NAME='casidirectIndex'`, `STORE='casidirect'`, `PREFIX='casidirect'`, `DESCRIPTION='CASI Direct search'` |
-| 6 | `14_site_setup.groovy` | `STORE='casidirect'`, `SITE='casidirect'`, `CONTENT_CATALOG='casidirectContentCatalog'`, `INDEX='casidirectIndex'`, `PROMOTION_GROUP='casidirectPromoGrp'` |
-| 7 | `05_casi_retarget.groovy` | `CONTENT_CATALOG='casidirectContentCatalog'`, `SITE='casidirect'`, `ADD_RETURNS=false`, `EXTRA_DROP=['MerchandisingCarouselComponent']`, consumer `HERO_TITLE`/`HERO_TEXT` |
+| 5 | `04b_solr.groovy`, then again with `INDEX=true` (moves an index made for another catalog) | `NAME='casidirectIndex'`, `STORE='casidirect'`, `PREFIX='casidirect'`, `DESCRIPTION='CASI Direct search'`, `PRODUCT_CATALOG='casidirectProductCatalog'` |
+| 6 | `14_site_setup.groovy` | `STORE='casidirect'`, `SITE='casidirect'`, `CONTENT_CATALOG='casidirectContentCatalog'`, `PRODUCT_CATALOG='casidirectProductCatalog'`, `INDEX='casidirectIndex'`, `PROMOTION_GROUP='casidirectPromoGrp'` |
+| 7 | `05_casi_retarget.groovy` | `CONTENT_CATALOG`, `PRODUCT_CATALOG`, `SITE`, `ADD_RETURNS=false`, `EXTRA_DROP=['MerchandisingCarouselComponent']`, `NAV` (cd-kits, cd-courses, cd-plans, cd-all), `ALL_CATEGORY='cd-all'`, `HERO_LINK`, `CAROUSEL` (the CASI-D products), consumer `HERO_TITLE`/`HERO_TEXT` |
+| 7b | `23_casidirect_images.py` (pictures, drawn with 10's code) + re-index | - |
 | 8 | `sodastream-data/01_storefront_signin_and_smartedit.groovy` (knows `casidirect` now) | - |
 | 9 | `20_casidirect_setup.groovy` (SAP store configuration, S/4OM off) | - |
 | 10 | mail sender on the casidirect email pages (`casi mail`, content catalog casidirectContentCatalog) | - |
 
 S/4 master data (created 2026-11-26): one-time customer 1000029 "CASI Direct One-Time Customer" (grouping CPDN ->
-account group CPD, DE10/10/10, TTX1=1, no blocks). TEST data: SSC individual customer 1000060 (external ID TEST-CD-0001).
+account group CPD, DE10/10/10, TTX1=1, no blocks). Products (2026-12-01, LandscapeCommander
+`data/s4hc/casidirect_products.json`): CASI-D-STARTER, -BOOK, -BUNDLE (HAWA, item category group NLAG: BE6 cannot
+post stock), CASI-D-COURSE, -PLAN (SERV, NLAG); the bundle is one S/4 product, not a Commerce bundle. TEST data: SSC individual customer 1000060 (external ID TEST-CD-0001).
 
 ## Gotchas found on supernova
 

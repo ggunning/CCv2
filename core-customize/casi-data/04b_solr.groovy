@@ -111,6 +111,15 @@ if (!cfg) {
   println "created ${NAME}: ${props.size()} properties, ${templateProps.size()} search fields"
 } else {
   println "${NAME} exists"
+  // an index made for another catalog (CASI Direct had the B2B catalog until 22): move it to PRODUCT_CATALOG
+  def want = catalogVersionService.getCatalogVersion(PRODUCT_CATALOG, 'Online')
+  if (cfg.catalogVersions != [want]) {
+    cfg.catalogVersions = [want]; modelService.save(cfg)
+    cfg.solrIndexedTypes*.solrIndexerQueries.flatten().each { q ->
+      q.query = q.query.replaceAll(/\{c:id\}='[^']*'/, "{c:id}='" + PRODUCT_CATALOG + "'"); modelService.save(q)
+    }
+    println "${NAME} now indexes ${PRODUCT_CATALOG}:Online"
+  }
 }
 
 def store = baseStoreService.getBaseStoreForUid(STORE)

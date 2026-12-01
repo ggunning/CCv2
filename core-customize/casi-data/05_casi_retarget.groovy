@@ -19,6 +19,10 @@ def HERO_TITLE = 'Basic Ontology: one shared language for your business'
 def HERO_TEXT = 'Customers, products, orders and returns, modelled once and used everywhere. Ships as a boxed set with a printed reference and USB media; add a service plan for a year of updates and expert support.'
 def ADD_RETURNS = true   // CasiS4ReturnsComponent on the order details page (casireturnsocc)
 def EXTRA_DROP = []      // more component types to drop from the homepage (CASI Direct: the electronics merchandising carousel)
+def NAV = [['Ontologies', 'casi-ontologies'], ['Service plans', 'casi-services'], ['All products', 'casi-all']]   // [title, category code]
+def ALL_CATEGORY = 'casi-all'   // the hero's link
+def HERO_LINK = 'Shop the Basic Ontology'
+def CAROUSEL = ['CASI-ONTOLOGY-ADV', 'CASI-ONTOLOGY', 'CASI-ONTOLOGY-PLAN']   // products in every product carousel
 def cv = catalogVersionService.getCatalogVersion(CONTENT_CATALOG, 'Online')
 def productCv = catalogVersionService.getCatalogVersion(PRODUCT_CATALOG, 'Online')
 def EN = Locale.ENGLISH
@@ -33,19 +37,22 @@ def upsert = { Class cls, String type, String uid, Closure fill ->
 
 // 1. category navigation --------------------------------------------------------------
 def root = upsert(CMSNavigationNodeModel, 'CMSNavigationNode', 'CasiCategoryNavNode') { n -> n.setName('CASI categories'); n.setTitle('CASI categories', EN) }
-[['Ontologies', 'casi-ontologies'], ['Service plans', 'casi-services'], ['All products', 'casi-all']].each { title, code ->
-  def key = code.replace('casi-', '').capitalize()
+def navNodes = NAV.collect { title, code ->
+  def key = code.replaceFirst(/^[a-z]+-/, '').capitalize()
   def link = upsert(CMSLinkComponentModel, 'CMSLinkComponent', 'Casi' + key + 'Link') { l -> l.name = title; l.setLinkName(title, EN); l.url = '/c/' + code }
   def node = upsert(CMSNavigationNodeModel, 'CMSNavigationNode', 'Casi' + key + 'NavNode') { n -> n.setName(title); n.setTitle(title, EN); n.parent = root }
   upsert(CMSNavigationEntryModel, 'CMSNavigationEntry', 'Casi' + key + 'NavEntry') { e -> e.name = title; e.navigationNode = node; e.item = link }
+  node
 }
+// only these, in this order (a run with other NAV values leaves the old nodes out of the menu)
+if (root.children != navNodes) { root.children = navNodes; modelService.save(root) }
 inCv('CategoryNavigationComponent').each { c -> c.navigationNode = root; c.name = 'CASI Category Navigation'; modelService.save(c); out << 'category nav -> CasiCategoryNavNode: ' + c.uid }
 
 // 2. homepage hero ----------------------------------------------------------------------
 def hero = upsert(CMSParagraphComponentModel, 'CMSParagraphComponent', 'CasiHeroParagraph') { p ->
   p.name = 'CASI hero'
   p.setContent('<div class="casi-hero"><h1>' + HERO_TITLE + '</h1><p>' + HERO_TEXT + '</p>' +
-    '<a href="/' + SITE + '/en/EUR/c/casi-all">Shop the Basic Ontology</a></div>', EN)
+    '<a href="/' + SITE + '/en/EUR/c/' + ALL_CATEGORY + '">' + HERO_LINK + '</a></div>', EN)
 }
 def homepage = flexibleSearchService.search("SELECT {pk} FROM {ContentPage} WHERE {uid}='homepage' AND {catalogVersion}=?cv", [cv: cv]).result[0]
 def bannerTypes = ['SimpleResponsiveBannerComponent', 'BannerComponent', 'SimpleBannerComponent', 'RotatingImagesComponent', 'SimpleResponsiveBannerComponent'] + EXTRA_DROP
@@ -62,7 +69,7 @@ if (!pageSlots.any { it.position == 'Section1' }) out << 'WARN: homepage has no 
 // The Advanced Ontology (sold as a bundle with a service plan, 16) comes first: it is the shop's best seller.
 // Its own plans are not listed: they are not sold on their own. A product that is not there yet (01 not
 // re-run) is left out instead of stopping the script.
-def casiProducts = ['CASI-ONTOLOGY-ADV', 'CASI-ONTOLOGY', 'CASI-ONTOLOGY-PLAN'].collect { code ->
+def casiProducts = CAROUSEL.collect { code ->
   try { productService.getProductForCode(productCv, code) } catch (e) { out << 'WARN: no product ' + code; null }
 }.findAll { it }
 inCv('ProductCarouselComponent').each { c -> c.products = casiProducts; c.categories = []; modelService.save(c) }
