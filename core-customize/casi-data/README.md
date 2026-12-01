@@ -251,6 +251,24 @@ steps `dstore` ... `dsender` of `python main.py casi run --env d1|d2|d3` (status
 | 9 | `20_casidirect_setup.groovy` (SAP store configuration, S/4OM off) | - |
 | 9b | `21_casidirect_content.groovy` (footer newsletter box, /newsletter pages, My products, /register, menu link) | - |
 | 10 | mail sender on the casidirect email pages (`casi mail`, content catalog casidirectContentCatalog) | - |
+| 11 | `24_casidirect_engagement.groovy` (step `dengage`: destination to SAP Engagement Cloud + abandoned-cart cron job) | `HOST`, `TOKEN_URL`, `BUSINESS_AREA` from the `EC_*` keys in .env |
+
+### Engagement events (SAP Engagement Cloud, built 2026-12-01)
+
+Commerce reports what CASI Direct shoppers do to SAP Engagement Cloud as engagement events (casiserviceocc, package
+`com.casi.serviceocc.ec`): `casi_order_placed` (order submitted), `casi_cart_abandoned` (a cart with a known email
+address unchanged for `casiserviceocc.ec.cartAbandonSeconds`, 60 s here; cron job `casiAbandonedCartCronJob` every
+minute, and at once when the cart page's timer runs out) and, for signed-in shoppers, `casi_product_viewed`,
+`casi_category_viewed`, `casi_search`, `casi_cart_updated` (the storefront's tracker posts them to
+`/users/{userId}/casiengagement`). Every event has `event_id`, `occurred_at` and `customer.email`; the contact is
+created first when it is missing, without an opt-in. Anonymous visitors are not reported. Without the consumed
+destination `casiEngagementCloudDestination` nothing is sent, so other environments are untouched.
+
+Set-up per environment: in Engagement Cloud the integration "CASI Direct" with those six event types
+(`python main.py ec events --setup` in LandscapeCommander; a new event type takes a few minutes to accept events),
+then `python main.py casi credential --env <env>` (client ID + secret from .env) and `casi run --env <env> --only dengage`.
+Engagement Cloud refuses an event time that lies in the future by its own clock, so events are stamped five seconds
+back. No items.xml change: the build needs no data migration.
 
 S/4 master data (created 2026-11-26): one-time customer 1000029 "CASI Direct One-Time Customer" (grouping CPDN ->
 account group CPD, DE10/10/10, TTX1=1, no blocks). Products (2026-12-01, LandscapeCommander
