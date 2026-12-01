@@ -9,6 +9,7 @@ import de.hybris.platform.servicelayer.search.FlexibleSearchQuery;
 import de.hybris.platform.servicelayer.search.FlexibleSearchService;
 import de.hybris.platform.util.Config;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -20,6 +21,7 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.zip.GZIPInputStream;
 
 /**
  * Minimal REST client for SAP Sales and Service Cloud Version 2 (https://&lt;tenant&gt;/sap/c4c/api/v1/),
@@ -143,15 +145,15 @@ public class SscCaseClient
 			}
 			builder.method(method, HttpRequest.BodyPublishers.ofString(toJson(body), StandardCharsets.UTF_8));
 		}
-		final HttpResponse<String> response = execute(builder.build());
+		final HttpResponse<byte[]> response = execute(builder.build());
+		final String text = text(response);
 		if (response.statusCode() >= 400)
 		{
 			// 400/404/422 are about the request; anything else (also 401/403: that is our API user,
 			// not the customer's session) is a failed call to the other system.
 			final int code = response.statusCode();
-			throw new SscException(code == 404 ? 404 : code == 400 || code == 422 ? 400 : 502, errorMessage(response.body()));
+			throw new SscException(code == 404 ? 404 : code == 400 || code == 422 ? 400 : 502, errorMessage(text));
 		}
-		final String text = response.body();
 		if (text == null || text.isBlank())
 		{
 			return new Entity(MAPPER.createObjectNode(), null);
@@ -166,11 +168,38 @@ public class SscCaseClient
 		}
 	}
 
-	private HttpResponse<String> execute(final HttpRequest request)
+	/**
+	 * The body as text. Some services (product-service on create, for one) answer gzip-compressed although the
+	 * request asked for no compression, so a gzip body (Content-Encoding or the gzip magic bytes) is unpacked.
+	 */
+	static String text(final HttpResponse<byte[]> response)
+	{
+		final byte[] body = response.body();
+		if (body == null || body.length == 0)
+		{
+			return "";
+		}
+		final boolean gzip = response.headers().firstValue("Content-Encoding").map(e -> e.toLowerCase().contains("gzip")).orElse(false)
+				|| body.length > 2 && (body[0] & 0xff) == 0x1f && (body[1] & 0xff) == 0x8b;
+		if (!gzip)
+		{
+			return new String(body, StandardCharsets.UTF_8);
+		}
+		try (GZIPInputStream in = new GZIPInputStream(new ByteArrayInputStream(body)))
+		{
+			return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+		}
+		catch (final IOException e)
+		{
+			throw new SscException(502, "Unreadable compressed response from Sales and Service Cloud: " + e.getMessage());
+		}
+	}
+
+	private HttpResponse<byte[]> execute(final HttpRequest request)
 	{
 		try
 		{
-			return http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+			return http.send(request, HttpResponse.BodyHandlers.ofByteArray());
 		}
 		catch (final IOException e)
 		{
