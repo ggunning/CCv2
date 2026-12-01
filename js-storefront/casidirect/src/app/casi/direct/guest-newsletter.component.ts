@@ -5,6 +5,7 @@ import { OccEndpointsService } from '@spartacus/core';
 import { Order, OrderFacade } from '@spartacus/order/root';
 import { map } from 'rxjs/operators';
 import { errorMessage } from './newsletter';
+import { REGISTRABLE } from './products';
 
 /**
  * Order confirmation of a guest: next to Spartacus' "create an account" (which keeps the order and makes the guest
@@ -16,6 +17,12 @@ import { errorMessage } from './newsletter';
   imports: [AsyncPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    @if (guestKit$ | async) {
+      <p class="casi-guest-register" role="note">
+        Keep your account above and your kit is registered for you, with its 2-year warranty. You can also register
+        it later with the serial number inside the box lid.
+      </p>
+    }
     @if (guestEmail$ | async; as email) {
       <section class="casi-guest-newsletter" aria-labelledby="casi-guest-newsletter-title">
         <h3 id="casi-guest-newsletter-title">Stay in touch</h3>
@@ -48,6 +55,15 @@ export class CasiGuestNewsletterComponent {
     .pipe(
       map((order: Order | undefined) =>
         order?.guestCustomer ? (order.paymentInfo?.billingAddress?.email ?? order.deliveryAddress?.email ?? '') : '',
+      ),
+    );
+
+  /** True when a guest bought a kit with a serial number (registration needs an account). */
+  readonly guestKit$ = inject(OrderFacade)
+    .getOrderDetails()
+    .pipe(
+      map((order: Order | undefined) =>
+        !!order?.guestCustomer && (order.entries ?? []).some((e) => REGISTRABLE.includes(e.product?.code ?? '')),
       ),
     );
 

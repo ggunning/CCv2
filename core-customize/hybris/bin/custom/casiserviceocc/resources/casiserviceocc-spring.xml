@@ -32,11 +32,19 @@
         <property name="newsletterService" ref="casiNewsletterService"/>
     </bean>
 
-    <!-- Orders of CASI Direct -> S/4 sales orders (one-time customer for guests) -->
+    <!-- Product registration: a consumer's kits as registered products in Sales and Service Cloud -->
+    <bean id="casiProductRegistrationService" class="com.casi.serviceocc.direct.ProductRegistrationService">
+        <property name="sscClient" ref="casiSscCaseClient"/>
+        <property name="consumerAccountService" ref="casiConsumerAccountService"/>
+        <property name="flexibleSearchService" ref="flexibleSearchService"/>
+    </bean>
+
+    <!-- Orders of CASI Direct -> S/4 sales orders (one-time customer for guests); kits registered afterwards -->
     <bean id="casiDirectOrderExporter" class="com.casi.serviceocc.direct.DirectOrderExporter">
         <property name="s4Client" ref="casiS4ODataClient"/>
         <property name="modelService" ref="modelService"/>
         <property name="consumerAccountService" ref="casiConsumerAccountService"/>
+        <property name="productRegistrationService" ref="casiProductRegistrationService"/>
     </bean>
 
     <bean id="casiDirectSubmitOrderListener" class="com.casi.serviceocc.direct.DirectSubmitOrderListener" parent="abstractEventListener">

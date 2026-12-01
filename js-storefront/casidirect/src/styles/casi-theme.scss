@@ -964,7 +964,7 @@ cx-product-grid-item:has(.casi-bundle-list) cx-add-to-cart {
 // ---- CASI Direct only: newsletter sign-up (footer), confirmation page, guest offer on the order confirmation ----
 .casi-newsletter {
   max-width: 28rem;
-  padding: 1rem 0;
+  padding: 1rem 1.5rem;
   color: var(--casi-on-dark);
   h3 { font-size: 1.1rem; color: inherit; }
   label { display: block; margin-bottom: 0.4rem; }
@@ -982,4 +982,42 @@ cx-product-grid-item:has(.casi-bundle-list) cx-add-to-cart {
   border: 1px solid var(--cx-color-medium);
   border-radius: 0.5rem;
   background: var(--cx-color-inverse);
+}
+
+// ---- CASI Direct only: product registration (My products, /register, guest note) ----
+.casi-products {
+  max-width: 56rem;
+  .casi-products-intro { max-width: 40rem; }
+  .casi-products-error { color: var(--cx-color-danger); }
+  .casi-products-hint { font-size: 0.85rem; color: var(--cx-color-danger); margin: -0.25rem 0 0.5rem; }
+  .casi-products-plan {
+    display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem;
+    margin: 1rem 0; padding: 0.75rem 1rem;
+    border-inline-start: 4px solid var(--casi-amber); background: var(--cx-color-inverse);
+    p { flex: 1 1 100%; margin: 0; }
+    select { margin-inline-start: 0.5rem; }
+  }
+  .casi-products-list {
+    list-style: none; padding: 0; margin: 1rem 0;
+    display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  }
+  .casi-product-card {
+    padding: 1rem 1.25rem; border: 1px solid var(--cx-color-medium); border-radius: 0.5rem;
+    h3 { font-size: 1.1rem; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; margin: 0.5rem 0 1rem; }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+    code { font-size: 0.95rem; }
+  }
+  .casi-product-card--new { border-color: var(--casi-amber); box-shadow: 0 0 0 2px var(--casi-amber); }
+  .casi-products-register {
+    max-width: 28rem; margin-top: 2rem;
+    label { display: block; margin-bottom: 0.75rem; }
+  }
+}
+.casi-register-product { max-width: 40rem; margin: 2rem auto; }
+.casi-register-product-alt { margin-top: 1rem; }
+.casi-guest-register {
+  max-width: 40rem; margin: 1rem 0; padding: 0.75rem 1rem;
+  border-inline-start: 4px solid var(--casi-amber); background: var(--cx-color-inverse);
 }

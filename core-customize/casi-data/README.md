@@ -218,6 +218,22 @@ endpoint named `casidirect` on each environment (the storefront host must be `ht
 the consumer's Commerce orders (orders placed as a guest belong to 1000029 in S/4); kinds in
 `casiserviceocc.direct.documents` (default `invoices,returns`). Tickets use the individual customer.
 
+**Product registration** (since 2026-12-01). Kits with a serial number in the box (`casiserviceocc.direct.registrable`:
+CASI-D-STARTER prefix SK, CASI-D-BUNDLE prefix KP; serial `CASI-SK-XXXX-XXXC`, check character as in `CasiSerials`,
+LandscapeCommander `python -m casi.serials` makes demo serials) are registered products in Sales and Service Cloud,
+owned by the consumer's individual customer (`individualCustomer`, not `account`), with the purchase date
+(`referenceDate`), warranty "CASI 2-year product warranty" and a description that carries the order and the Update
+Plan ("Bought at CASI Direct, order 00001234. Update Plan until 2028-12-01 (order 00001240)."): SSC has no fields for
+them, and warranties have no dates (end = purchase + `warrantyYears`). `ProductRegistrationService`:
+`DirectOrderExporter` registers the kits of a consumer's order after it went to S/4 and links the order's plans;
+`POST casiaccount` does the same for the orders of a guest who just kept their account; OCC
+`GET/POST /users/{userId}/casiproducts`, `POST .../casiproducts/{serial}/plan {order}`, `POST .../casiproducts/fromorders`.
+Storefront: My Account > My products (`/my-account/products`, flex `CasiMyProductsComponent`), `/register?serial=`
+(the QR code in the box, flex `CasiRegisterProductComponent`), a note for guests on the order confirmation; "Report a
+problem" opens a ticket about the kit. SSC: the CASI-D products exist in product-service (created 2026-12-01). An
+ACTIVE registered product cannot be deleted in SSC, only set OBSOLETE (ignored by the shop). Consumers' cases are
+also filed under `individualCustomer` (the ticket list filters on it since this change).
+
 **Data scripts, in this order** (shared scripts run with `def` overrides; their defaults are the B2B values): LandscapeCommander runs them as
 steps `dstore` ... `dsender` of `python main.py casi run --env d1|d2|d3` (status: `casi status`), after the B2B steps:
 
@@ -233,6 +249,7 @@ steps `dstore` ... `dsender` of `python main.py casi run --env d1|d2|d3` (status
 | 7b | `23_casidirect_images.py` (pictures, drawn with 10's code) + re-index | - |
 | 8 | `sodastream-data/01_storefront_signin_and_smartedit.groovy` (knows `casidirect` now) | - |
 | 9 | `20_casidirect_setup.groovy` (SAP store configuration, S/4OM off) | - |
+| 9b | `21_casidirect_content.groovy` (footer newsletter box, /newsletter pages, My products, /register, menu link) | - |
 | 10 | mail sender on the casidirect email pages (`casi mail`, content catalog casidirectContentCatalog) | - |
 
 S/4 master data (created 2026-11-26): one-time customer 1000029 "CASI Direct One-Time Customer" (grouping CPDN ->

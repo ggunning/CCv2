@@ -397,7 +397,12 @@ public class SelfServiceController
 
 	private JsonNode sscRows(final Source source)
 	{
-		final String filter = source.companyFilter.replace("{company}", customerContext.account().get("id"));
+		String filter = source.companyFilter.replace("{company}", customerContext.account().get("id"));
+		if (customerContext.isConsumer())
+		{
+			// a consumer owns SSC objects as individualCustomer, not as account
+			filter = filter.replace("account/id", "individualCustomer/id").replace("account.id", "individualCustomer.id");
+		}
 		return sscClient.get(source.path + "?$top=100&$orderby=" + SscCaseClient.encode(source.orderBy) + "&$filter="
 				+ SscCaseClient.encode(filter));
 	}

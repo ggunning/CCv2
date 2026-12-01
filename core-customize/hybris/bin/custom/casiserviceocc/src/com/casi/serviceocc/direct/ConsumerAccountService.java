@@ -243,6 +243,18 @@ public class ConsumerAccountService
 		return salesArea;
 	}
 
+	/** The Sales and Service Cloud id of the individual customer that carries this S/4 number, or null. */
+	public String findIndividualCustomerId(final String number)
+	{
+		if (number == null || number.isBlank())
+		{
+			return null;
+		}
+		final JsonNode found = sscClient.get("individual-customer-service/individualCustomers?$top=1&$filter="
+				+ SscCaseClient.encode("externalIds/externalId eq " + CasiDirect.literal(number)));
+		return found.isArray() && !found.isEmpty() ? found.get(0).path("id").asText(null) : null;
+	}
+
 	/** Finds or creates the individual customer that carries the S/4 number; returns what was done, in words. */
 	private String individualCustomer(final CustomerModel customer, final String number)
 	{

@@ -3,10 +3,16 @@
 //  1. footer: newsletter sign-up box (CMS flex component CasiNewsletterSignupComponent) in FooterSlot
 //  2. content pages /newsletter/confirm and /newsletter/unsubscribe (the links in the confirmation mail), with the
 //     CMS flex component CasiNewsletterConfirmComponent in Section2A
+//  3. product registration: /my-account/products (AccountPageTemplate, BodyContent: CMS flex component
+//     CasiMyProductsComponent) with "My products" in the My Account menu, and /register (the QR code in the box;
+//     ContentPage1Template, Section2A: CasiRegisterProductComponent)
 // My Account > Customer Service needs nothing: the clone has /my-account/support-tickets with the flex component
 // SupportTicketHistoryComponent, which the casidirect storefront shows as the CASI service hub.
 // Re-runnable. Run in HAC scripting with commit ON.
 import de.hybris.platform.cms2.model.contents.components.CMSFlexComponentModel
+import de.hybris.platform.cms2.model.contents.components.CMSLinkComponentModel
+import de.hybris.platform.cms2.model.navigation.CMSNavigationEntryModel
+import de.hybris.platform.cms2.model.navigation.CMSNavigationNodeModel
 import de.hybris.platform.cms2.model.contents.contentslot.ContentSlotModel
 import de.hybris.platform.cms2.model.pages.ContentPageModel
 import de.hybris.platform.cms2.model.relations.ContentSlotForPageModel
@@ -60,6 +66,47 @@ def confirm = upsert(CMSFlexComponentModel, 'CMSFlexComponent', 'CasiNewsletterC
     r.position = 'Section2A'; r.page = page; r.contentSlot = slot
   }
   out << 'page ' + label + ' (' + uid + ') -> ' + confirm.uid
+}
+
+// 3. product registration ------------------------------------------------------------------------
+def accountTemplate = find('PageTemplate', 'AccountPageTemplate')
+def flexPage = { String uid, String label, String title, def pageTemplate, String position, String flexType ->
+  def comp = upsert(CMSFlexComponentModel, 'CMSFlexComponent', flexType) { c -> c.name = title; c.flexType = flexType }
+  def page = upsert(ContentPageModel, 'ContentPage', uid) { p ->
+    p.name = title; p.setTitle(title, EN); p.label = label; p.masterTemplate = pageTemplate; p.defaultPage = true
+    p.approvalStatus = de.hybris.platform.cms2.enums.CmsApprovalStatus.APPROVED
+  }
+  def slot = upsert(ContentSlotModel, 'ContentSlot', position + 'Slot-' + uid) { sl ->
+    sl.name = title + ' (' + position + ')'; sl.active = true; sl.cmsComponents = [comp]
+  }
+  upsert(ContentSlotForPageModel, 'ContentSlotForPage', position + '-' + uid) { r -> r.position = position; r.page = page; r.contentSlot = slot }
+  out << 'page ' + label + ' (' + uid + ') -> ' + flexType
+}
+if (accountTemplate) {
+  flexPage('casidirectMyProductsPage', '/my-account/products', 'My products', accountTemplate, 'BodyContent', 'CasiMyProductsComponent')
+} else {
+  out << 'WARN: no AccountPageTemplate in ' + CONTENT_CATALOG
+}
+flexPage('casidirectRegisterProductPage', '/register', 'Register your kit', template, 'Section2A', 'CasiRegisterProductComponent')
+
+// "My products" in the My Account menu, after Order History
+def accountNode = find('CMSNavigationNode', 'MyAccountNavNode')
+if (accountNode) {
+  def link = upsert(CMSLinkComponentModel, 'CMSLinkComponent', 'CasiMyProductsLink') { l ->
+    l.name = 'My products'; l.setLinkName('My products', EN); l.url = '/my-account/products'
+  }
+  def node = upsert(CMSNavigationNodeModel, 'CMSNavigationNode', 'CasiMyProductsNavNode') { n ->
+    n.setName('My products'); n.setTitle('My products', EN); n.parent = accountNode
+  }
+  upsert(CMSNavigationEntryModel, 'CMSNavigationEntry', 'CasiMyProductsNavEntry') { e -> e.name = 'My products'; e.navigationNode = node; e.item = link }
+  modelService.refresh(accountNode)
+  def kids = new ArrayList(accountNode.children.findAll { it.uid != node.uid })
+  def at = kids.findIndexOf { it.uid == 'OrderHistoryNavNode' }
+  kids.add(at >= 0 ? at + 1 : kids.size(), node)
+  if (accountNode.children != kids) { accountNode.children = kids; modelService.save(accountNode) }
+  out << 'My Account menu -> ' + kids*.uid
+} else {
+  out << 'WARN: no MyAccountNavNode in ' + CONTENT_CATALOG
 }
 
 println out.join('\n')

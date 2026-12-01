@@ -78,7 +78,7 @@ public class SscTicketsController
 		{
 			final Map<String, String> account = customerContext.account();
 			final JsonNode cases = sscClient.get("case-service/cases?$top=100&$orderby=" + SscCaseClient.encode("adminData.createdOn desc")
-					+ "&$filter=" + SscCaseClient.encode("account.id eq " + account.get("id")));
+					+ "&$filter=" + SscCaseClient.encode(customerContext.ownerField() + ".id eq " + account.get("id")));
 			final List<Map<String, Object>> tickets = new ArrayList<>();
 			for (final JsonNode row : cases)
 			{
@@ -240,7 +240,7 @@ public class SscTicketsController
 		{
 			throw e.getStatus() == 404 ? new SscException(404, "Ticket not found") : e;
 		}
-		if (!accountId.equals(found.getValue().path("account").path("id").asText()))
+		if (!accountId.equals(found.getValue().path(customerContext.ownerField()).path("id").asText()))
 		{
 			throw new SscException(404, "Ticket not found");
 		}

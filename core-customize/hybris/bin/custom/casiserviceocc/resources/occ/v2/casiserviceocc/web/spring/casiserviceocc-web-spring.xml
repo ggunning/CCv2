@@ -22,8 +22,14 @@
 
     <bean id="casiConsumerAccountController" class="com.casi.serviceocc.controllers.ConsumerAccountController">
         <property name="consumerAccountService" ref="casiConsumerAccountService"/>
+        <property name="productRegistrationService" ref="casiProductRegistrationService"/>
         <property name="userService" ref="userService"/>
         <property name="baseSiteService" ref="baseSiteService"/>
+    </bean>
+
+    <bean id="casiProductRegistrationController" class="com.casi.serviceocc.controllers.ProductRegistrationController">
+        <property name="productRegistrationService" ref="casiProductRegistrationService"/>
+        <property name="userService" ref="userService"/>
     </bean>
 
     <bean id="casiSscTicketsController" class="com.casi.serviceocc.controllers.SscTicketsController">

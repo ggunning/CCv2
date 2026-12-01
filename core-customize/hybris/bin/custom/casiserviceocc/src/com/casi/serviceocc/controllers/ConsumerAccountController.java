@@ -2,6 +2,7 @@ package com.casi.serviceocc.controllers;
 
 import com.casi.serviceocc.CustomerContext;
 import com.casi.serviceocc.direct.ConsumerAccountService;
+import com.casi.serviceocc.direct.ProductRegistrationService;
 import de.hybris.platform.site.BaseSiteService;
 import de.hybris.platform.core.model.user.CustomerModel;
 import de.hybris.platform.core.model.user.UserModel;
@@ -33,6 +34,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 public class ConsumerAccountController
 {
 	private ConsumerAccountService consumerAccountService;
+	private ProductRegistrationService productRegistrationService;
 	private UserService userService;
 	private BaseSiteService baseSiteService;
 
@@ -65,12 +67,23 @@ public class ConsumerAccountController
 		{
 			return CustomerContext.error(403, "ConsumerAccountError", "Sign in first");
 		}
-		return ResponseEntity.ok(consumerAccountService.ensureAccount((CustomerModel) user, baseSiteService.getCurrentBaseSite()));
+		final Map<String, Object> result = consumerAccountService.ensureAccount((CustomerModel) user, baseSiteService.getCurrentBaseSite());
+		if (Boolean.TRUE.equals(result.get("complete")) && productRegistrationService != null)
+		{
+			// a guest who just kept their account: the kits of their orders are registered now (never throws)
+			result.put("products", productRegistrationService.registerOrders((CustomerModel) user));
+		}
+		return ResponseEntity.ok(result);
 	}
 
 	public void setConsumerAccountService(final ConsumerAccountService consumerAccountService)
 	{
 		this.consumerAccountService = consumerAccountService;
+	}
+
+	public void setProductRegistrationService(final ProductRegistrationService productRegistrationService)
+	{
+		this.productRegistrationService = productRegistrationService;
 	}
 
 	public void setUserService(final UserService userService)

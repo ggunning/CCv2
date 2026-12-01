@@ -109,6 +109,15 @@ public class CustomerContext
 		return unit.getUid();
 	}
 
+	/**
+	 * The field that names the owner on Sales and Service Cloud objects: "account" for a company, "individualCustomer"
+	 * for a CASI Direct consumer (SSC files an individual customer posted as account under individualCustomer).
+	 */
+	public String ownerField()
+	{
+		return isConsumer() ? "individualCustomer" : "account";
+	}
+
 	/** Sales and Service Cloud account (id, displayId, name) of the caller's company. */
 	@SuppressWarnings("unchecked")
 	public Map<String, String> account()

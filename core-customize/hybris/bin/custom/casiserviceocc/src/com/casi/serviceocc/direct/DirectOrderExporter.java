@@ -29,6 +29,7 @@ import org.apache.log4j.Logger;
  *    checkout's delivery address on the ship-to the same way. The name goes into OrganizationName1:
  *    S/4 ignores AddresseeFullName on create (seen on BE6, 2026-11-26).
  * Prices come from S/4's pricing (as in the B2B shop, which has S/4 pricing off in Commerce).
+ * A consumer with an account gets the order's kits registered in Sales and Service Cloud (ProductRegistrationService).
  * The result is kept on the order: casiS4SalesOrder, casiS4SoldTo, casiS4ExportStatus (SENT/FAILED), casiS4ExportMessage.
  * export() can be repeated for a FAILED order (HAC: spring.getBean('casiDirectOrderExporter').export(order)).
  */
@@ -41,6 +42,7 @@ public class DirectOrderExporter
 	private S4ODataClient s4Client;
 	private ModelService modelService;
 	private ConsumerAccountService consumerAccountService;
+	private ProductRegistrationService productRegistrationService;
 
 	/** Sends the order unless it was sent already; returns the S/4 order number or null. Never throws. */
 	public String export(final OrderModel order)
@@ -70,6 +72,11 @@ public class DirectOrderExporter
 			order.setCasiS4ExportMessage(null);
 			modelService.save(order);
 			LOG.info("CASI Direct: order " + order.getCode() + " -> S/4 sales order " + number + " (sold-to " + soldTo + ")");
+			if (!oneTime && productRegistrationService != null)
+			{
+				// the kits get serial numbers and are registered to the consumer (never throws)
+				productRegistrationService.registerOrder(order);
+			}
 			return number;
 		}
 		catch (final RuntimeException e)
@@ -224,5 +231,10 @@ public class DirectOrderExporter
 	public void setConsumerAccountService(final ConsumerAccountService consumerAccountService)
 	{
 		this.consumerAccountService = consumerAccountService;
+	}
+
+	public void setProductRegistrationService(final ProductRegistrationService productRegistrationService)
+	{
+		this.productRegistrationService = productRegistrationService;
 	}
 }

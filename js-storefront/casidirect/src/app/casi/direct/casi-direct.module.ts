@@ -1,10 +1,12 @@
 import { NgModule } from '@angular/core';
-import { CmsConfig, OccConfig, provideConfig } from '@spartacus/core';
+import { AuthGuard, CmsConfig, OccConfig, provideConfig } from '@spartacus/core';
 import { OutletPosition, provideOutlet } from '@spartacus/storefront';
 import { CasiAccountLinkComponent } from './account-link.component';
 import { CasiGuestNewsletterComponent } from './guest-newsletter.component';
 import { CasiNewsletterConfirmComponent } from './newsletter-confirm.component';
+import { CasiMyProductsComponent } from './my-products.component';
 import { CasiNewsletterSignupComponent } from './newsletter-signup.component';
+import { CasiRegisterProductComponent } from './register-product.component';
 
 /**
  * CASI Direct (the consumer shop) on top of plain Spartacus B2C, through casiserviceocc's endpoints:
@@ -14,7 +16,10 @@ import { CasiNewsletterSignupComponent } from './newsletter-signup.component';
  *    core-customize/casi-data/21_casidirect_content.groovy;
  *  - order confirmation of a guest: "send me the newsletter" next to Spartacus' own "create an account";
  *  - once someone is signed in, their accounts in S/4HANA and Sales and Service Cloud are checked and set up if
- *    missing (a guest who just kept their account, or a registration whose set-up failed).
+ *    missing (a guest who just kept their account, or a registration whose set-up failed);
+ *  - product registration: My Account > My products (/my-account/products, CMS flex component
+ *    "CasiMyProductsComponent") and the page the QR code in the box points to (/register, "CasiRegisterProductComponent"),
+ *    both set up by 21_casidirect_content.groovy; registered kits live in Sales and Service Cloud.
  */
 @NgModule({
   providers: [
@@ -28,6 +33,8 @@ import { CasiNewsletterSignupComponent } from './newsletter-signup.component';
       cmsComponents: {
         CasiNewsletterSignupComponent: { component: CasiNewsletterSignupComponent },
         CasiNewsletterConfirmComponent: { component: CasiNewsletterConfirmComponent },
+        CasiMyProductsComponent: { component: CasiMyProductsComponent, guards: [AuthGuard] },
+        CasiRegisterProductComponent: { component: CasiRegisterProductComponent },
       },
     }),
     provideConfig(<OccConfig>{
@@ -38,6 +45,8 @@ import { CasiNewsletterSignupComponent } from './newsletter-signup.component';
             casiNewsletterConfirm: 'newsletter/confirm',
             casiNewsletterUnsubscribe: 'newsletter/unsubscribe',
             casiAccount: 'users/${userId}/casiaccount',
+            casiProducts: 'users/${userId}/casiproducts',
+            casiProductPlan: 'users/${userId}/casiproducts/${serial}/plan',
           },
         },
       },
