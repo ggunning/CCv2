@@ -144,6 +144,7 @@ public class ProductRegistrationService
 			final LocalDate bought = order.getDate() == null ? LocalDate.now(ZoneOffset.UTC)
 					: order.getDate().toInstant().atZone(ZoneOffset.UTC).toLocalDate();
 			final boolean alreadyRegistered = kits.stream().anyMatch(k -> order.getCode().equals(orderOf(k)));
+			final List<JsonNode> fresh = new ArrayList<>();
 			if (!alreadyRegistered)
 			{
 				for (final AbstractOrderEntryModel entry : order.getEntries())
@@ -157,12 +158,21 @@ public class ProductRegistrationService
 					{
 						final JsonNode created = create(owner, CasiSerials.generate(code), code, bought,
 								"Bought at CASI Direct, order " + order.getCode() + ".", included(code, bought, order.getCode()));
+						fresh.add(created);
 						done.add(created.path("serialId").asText());
 					}
 				}
 			}
 			// plans of this order that are not linked yet: the order's own kits without a plan first, then the oldest
+			// a kit created a moment ago is not in Sales and Service Cloud's list yet: add the new ones ourselves
 			final List<JsonNode> all = new ArrayList<>(registered(owner));
+			for (final JsonNode kit : fresh)
+			{
+				if (all.stream().noneMatch(k -> k.path("id").asText().equals(kit.path("id").asText())))
+				{
+					all.add(0, kit);
+				}
+			}
 			long open = plansIn(order) - all.stream().mapToLong(k -> plansFrom(k).stream().filter(order.getCode()::equals).count()).sum();
 			for (int round = 0; open > 0 && round < 20; round++)
 			{
