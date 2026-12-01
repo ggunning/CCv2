@@ -2,6 +2,8 @@ import { NgModule } from '@angular/core';
 import { AuthGuard, CmsConfig, OccConfig, provideConfig } from '@spartacus/core';
 import { OutletPosition, provideOutlet } from '@spartacus/storefront';
 import { CasiAccountLinkComponent } from './account-link.component';
+import { CasiCartTimerComponent } from './cart-timer.component';
+import { CasiEngagementTrackerComponent } from './engagement-tracker.component';
 import { CasiGuestNewsletterComponent } from './guest-newsletter.component';
 import { CasiNewsletterConfirmComponent } from './newsletter-confirm.component';
 import { CasiMyProductsComponent } from './my-products.component';
@@ -19,11 +21,16 @@ import { CasiRegisterProductComponent } from './register-product.component';
  *    missing (a guest who just kept their account, or a registration whose set-up failed);
  *  - product registration: My Account > My products (/my-account/products, CMS flex component
  *    "CasiMyProductsComponent") and the page the QR code in the box points to (/register, "CasiRegisterProductComponent"),
- *    both set up by 21_casidirect_content.groovy; registered kits live in Sales and Service Cloud.
+ *    both set up by 21_casidirect_content.groovy; registered kits live in Sales and Service Cloud;
+ *  - SAP Engagement Cloud: what a signed-in shopper looks at and puts in the cart is reported as engagement
+ *    events (invisible tracker), and a small line below the cart's items shows the abandoned-cart clock (60 seconds here).
+ *    Orders and abandoned carts themselves are reported by Commerce.
  */
 @NgModule({
   providers: [
     provideOutlet({ id: 'cx-header', position: OutletPosition.AFTER, component: CasiAccountLinkComponent }),
+    provideOutlet({ id: 'cx-header', position: OutletPosition.AFTER, component: CasiEngagementTrackerComponent }),
+    provideOutlet({ id: 'CartComponent', position: OutletPosition.AFTER, component: CasiCartTimerComponent }),
     provideOutlet({
       id: 'OrderConfirmationThankMessageComponent',
       position: OutletPosition.AFTER,
@@ -47,6 +54,8 @@ import { CasiRegisterProductComponent } from './register-product.component';
             casiAccount: 'users/${userId}/casiaccount',
             casiProducts: 'users/${userId}/casiproducts',
             casiProductPlan: 'users/${userId}/casiproducts/${serial}/plan',
+            casiEngagement: 'users/${userId}/casiengagement',
+            casiEngagementCart: 'users/${userId}/casiengagement/carts/${cartId}',
           },
         },
       },

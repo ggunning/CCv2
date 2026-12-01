@@ -49,6 +49,23 @@
 
     <bean id="casiDirectSubmitOrderListener" class="com.casi.serviceocc.direct.DirectSubmitOrderListener" parent="abstractEventListener">
         <property name="orderExporter" ref="casiDirectOrderExporter"/>
+        <property name="engagementEvents" ref="casiEngagementEvents"/>
+    </bean>
+
+    <!-- SAP Engagement Cloud: orders, abandoned carts and what signed-in shoppers look at, as engagement events.
+         Through the consumed destination casiEngagementCloudDestination; without it nothing is sent. -->
+    <bean id="casiEngagementCloudClient" class="com.casi.serviceocc.ec.EngagementCloudClient">
+        <property name="flexibleSearchService" ref="flexibleSearchService"/>
+    </bean>
+
+    <bean id="casiEngagementEvents" class="com.casi.serviceocc.ec.EngagementEvents">
+        <property name="client" ref="casiEngagementCloudClient"/>
+        <property name="flexibleSearchService" ref="flexibleSearchService"/>
+    </bean>
+
+    <!-- Cron job casiAbandonedCartCronJob (every minute; created by casi-data/24_casidirect_engagement.groovy) -->
+    <bean id="casiAbandonedCartJob" class="com.casi.serviceocc.ec.AbandonedCartJob" parent="abstractJobPerformable">
+        <property name="engagementEvents" ref="casiEngagementEvents"/>
     </bean>
 
     <bean id="casiDirectRegisterListener" class="com.casi.serviceocc.direct.DirectRegisterListener" parent="abstractEventListener">

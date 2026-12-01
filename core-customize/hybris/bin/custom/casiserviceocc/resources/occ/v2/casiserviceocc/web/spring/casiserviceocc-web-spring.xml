@@ -32,6 +32,16 @@
         <property name="userService" ref="userService"/>
     </bean>
 
+    <!-- CASI Direct -> Engagement Cloud: what the storefront reports, and the abandoned-cart clock of the cart page -->
+    <bean id="casiEngagementController" class="com.casi.serviceocc.controllers.EngagementController">
+        <property name="engagementEvents" ref="casiEngagementEvents"/>
+        <property name="userService" ref="userService"/>
+        <property name="baseSiteService" ref="baseSiteService"/>
+        <property name="flexibleSearchService" ref="flexibleSearchService"/>
+        <property name="sessionService" ref="sessionService"/>
+        <property name="searchRestrictionService" ref="searchRestrictionService"/>
+    </bean>
+
     <bean id="casiSscTicketsController" class="com.casi.serviceocc.controllers.SscTicketsController">
         <property name="customerContext" ref="casiCustomerContext"/>
         <property name="sscClient" ref="casiSscCaseClient"/>
