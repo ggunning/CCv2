@@ -298,5 +298,26 @@ def cards = byLeaf['r-flash-memory'] ?: [], batteries = byLeaf['r-batteries'] ?:
     if (batteries) link(t, batteries[h(t.code, 41) % batteries.size()], 'ACCESSORIES')
   }
 }
+// every product: SIMILAR = the next four in its leaf (where it has none yet), CROSSELLING = three from a related
+// department (the product page's "Similar products" and "You may also like" shelves; the samples have no CROSSELLING)
+def related = ['r-dslr': ['r-flashes', 'r-cables', 'r-camcorders'], 'r-compact': ['r-flash-memory', 'r-batteries', 'r-flashes'],
+               'r-film-cameras': ['r-films', 'r-flashes'], 'r-camcorders': ['r-tapes', 'r-flash-memory', 'r-webcams'],
+               'r-webcams': ['r-cables', 'r-compact'], 'r-binoculars': ['r-compact', 'r-camcorders'],
+               'r-flashes': ['r-dslr', 'r-batteries'], 'r-films': ['r-film-cameras', 'r-compact'], 'r-tapes': ['r-camcorders'],
+               'r-cables': ['r-dslr', 'r-webcams'], 'r-batteries': ['r-chargers', 'r-compact'], 'r-chargers': ['r-batteries', 'r-adapters'],
+               'r-adapters': ['r-batteries', 'r-camcorders'], 'r-flash-memory': ['r-compact', 'r-camcorders'],
+               'r-drills': ['r-screwdrivers', 'r-measuring', 'r-rotary'], 'r-grinders': ['r-sanders', 'r-cutting'],
+               'r-sanders': ['r-grinders', 'r-measuring'], 'r-saws': ['r-hand-saws', 'r-measuring'], 'r-rotary': ['r-drills', 'r-hammers'],
+               'r-hand-saws': ['r-saws', 'r-measuring'], 'r-screwdrivers': ['r-drills', 'r-cutting'], 'r-hammers': ['r-rotary', 'r-measuring'],
+               'r-measuring': ['r-saws', 'r-drills'], 'r-cutting': ['r-screwdrivers', 'r-hammers']]
+byLeaf.each { leaf, items ->
+  def pool = (related[leaf] ?: []).collectMany { byLeaf[it] ?: [] }
+  items.eachWithIndex { t, i ->
+    modelService.refresh(t)   // the references made above in this run
+    if (items.size() > 1 && !t.productReferences.any { it.referenceType?.code == 'SIMILAR' })
+      (1..Math.min(4, items.size() - 1)).each { k -> link(t, items[(i + k) % items.size()], 'SIMILAR') }
+    if (pool) (0..2).each { k -> link(t, pool[(h(t.code, 50 + k)) % pool.size()], 'CROSSELLING') }
+  }
+}
 def brands = cat('brands').categories.size()
 println "DONE ${selection.size()} products in ${PICK.size()} departments' leaves, ${brands} brands, ${made} new references"
