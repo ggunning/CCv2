@@ -39,10 +39,10 @@ def SITES = []
 def OTHER_SITES = ['casidirect']
 // Site -> first label of the storefront host that should open it in SmartEdit (e.g. 'casishop' for
 // https://casishop.<env domain>). Entries whose host is not a storefront endpoint here are skipped.
-def PREVIEW_HOSTS = ['casi-spa': 'casishop', 'casidirect': 'casidirect']
+def PREVIEW_HOSTS = ['casi-spa': 'casishop', 'casidirect': 'casidirect', 'retail-spa': 'retailstore']
 // JS storefront apps (js-storefront/manifest.json) whose host https://<app>.<env domain> gets sign-in.
 // The host only answers once Cloud Portal has a JS storefront endpoint for it (no endpoint = TLS error).
-def APP_HOSTS = ['dynamicb2cstore', 'dynamicb2bstore', 'spartacusstore', 'b2bspastore', 'apparelstore', 'casishop', 'pulsestore', 'casidirect']
+def APP_HOSTS = ['dynamicb2cstore', 'dynamicb2bstore', 'spartacusstore', 'b2bspastore', 'apparelstore', 'casishop', 'pulsestore', 'casidirect', 'retailstore']
 // SmartEdit hosts besides this environment's backoffice (ccv2.services.backoffice.url.0).
 def SMARTEDIT_EXTRA_HOSTS = ['https://localhost:9002']
 // Extra origins, e.g. local development.

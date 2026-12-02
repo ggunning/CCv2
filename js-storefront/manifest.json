@@ -111,6 +111,20 @@
       "enabledRepositories": [
         "spartacus-dev"
       ]
+    },
+    {
+      "name": "retailstore",
+      "path": "retailstore",
+      "ssr": {
+        "enabled": true,
+        "path": "dist/retailstore/server/server.mjs"
+      },
+      "csr": {
+        "webroot": "dist/retailstore/browser/"
+      },
+      "enabledRepositories": [
+        "spartacus-dev"
+      ]
     }
   ],
   "nodeVersion": "22"

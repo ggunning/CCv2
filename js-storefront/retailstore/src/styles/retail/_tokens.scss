@@ -1,0 +1,137 @@
+// The three theme colours live on <html>: the CMS overrides them there at run time (a paragraph
+// with the class `retail-theme`, see RetailThemeService), so one build serves every retailer.
+:root {
+  --retail-accent: #0a4bd6;
+  --retail-sale: #d40f2a;
+  --retail-deal: #ffd21f;
+}
+
+body.retail {
+  --retail-ink: #14171c;
+  --retail-text: #2a2f37;
+  --retail-muted: #5c6370;
+  --retail-line: #e2e5ea;
+  --retail-soft: #f3f4f6;
+  --retail-card: #ffffff;
+  --retail-ok: #12804a;
+  --retail-accent-dark: color-mix(in srgb, var(--retail-accent) 78%, #000);
+  --retail-accent-soft: color-mix(in srgb, var(--retail-accent) 9%, #fff);
+  --retail-deal-soft: color-mix(in srgb, var(--retail-deal) 22%, #fff);
+  --retail-sale-soft: color-mix(in srgb, var(--retail-sale) 8%, #fff);
+
+  --retail-radius: 8px;
+  --retail-radius-s: 5px;
+  --retail-max: 1400px;
+  --retail-gutter: clamp(12px, 2.2vw, 28px);
+  // side padding of full-width rows that keep their content in the page width
+  --retail-pad: max(var(--retail-gutter), calc((100vw - var(--retail-max)) / 2));
+  --retail-gap: clamp(8px, 1vw, 14px);
+  --retail-section: clamp(22px, 3vw, 40px);
+  --retail-shadow: 0 1px 2px rgba(20, 23, 28, 0.06), 0 4px 14px -6px rgba(20, 23, 28, 0.16);
+  --retail-shadow-lift: 0 2px 4px rgba(20, 23, 28, 0.06), 0 14px 30px -12px rgba(20, 23, 28, 0.28);
+
+  --retail-font: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+
+  // Spartacus reads these everywhere (buttons, links, focus rings, borders, text)
+  --cx-color-primary: var(--retail-accent);
+  --cx-color-primary-accent: var(--retail-accent-dark);
+  --cx-color-secondary: var(--retail-muted);
+  --cx-color-text: var(--retail-text);
+  --cx-color-inverse: #ffffff;
+  --cx-color-background: var(--retail-soft);
+  --cx-color-background-dark: var(--retail-ink);
+  --cx-color-light: var(--retail-line);
+  --cx-color-medium: #c9ced6;
+  --cx-color-dark: var(--retail-muted);
+  --cx-color-visual-focus: var(--retail-accent);
+  --cx-color-border-focus: var(--retail-accent);
+  --cx-color-success: var(--retail-ok);
+  --cx-color-danger: var(--retail-sale);
+  --cx-font-family: var(--retail-font);
+  --cx-buttons-border-radius: var(--retail-radius-s);
+  --cx-page-width-max: var(--retail-max);
+
+  background: #fff;
+  color: var(--retail-text);
+  font-family: var(--retail-font);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+
+  cx-storefront {
+    background: #fff;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--retail-font);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--retail-ink);
+    text-transform: none;
+  }
+
+  h1 {
+    font-size: clamp(22px, 2.4vw, 30px);
+  }
+
+  h2 {
+    font-size: clamp(18px, 1.8vw, 22px);
+  }
+
+  ::selection {
+    background: var(--retail-deal);
+    color: var(--retail-ink);
+  }
+
+  // for screen readers only
+  .retail-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .retail-eyebrow,
+  .retail-rich > small {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+}
+
+@keyframes retail-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes retail-shine {
+  0%,
+  70% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.retail *,
+  body.retail *::before,
+  body.retail *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

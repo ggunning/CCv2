@@ -1,0 +1,1441 @@
+// What is on every page: promo bar, header (logo, search, my store, account, basket), department
+// mega menu with quick links, breadcrumb, service bar, footer.
+body.retail {
+  $promo: 34px; // the promo bar scrolls away, the rest of the header stays
+
+  // ---------------------------------------------------------------- header
+  cx-storefront > header {
+    position: sticky;
+    top: -$promo;
+    z-index: 30;
+    background: #fff;
+    color: #fff;
+    box-shadow: 0 1px 0 var(--retail-line);
+
+    // Desktop grid: promo bar / logo, search, store, account, basket / menu and quick links.
+    // The two coloured bands behind rows 1 and 2 are the layout's own ::before/::after.
+    cx-page-layout.header {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+      align-items: center;
+      column-gap: clamp(10px, 1.6vw, 24px);
+      max-width: none;
+      margin: 0;
+      padding: 0 var(--retail-pad);
+
+      &::before {
+        content: '';
+        grid-row: 2;
+        grid-column: 1 / -1;
+        align-self: stretch;
+        margin-inline: calc(-1 * var(--retail-pad));
+        background: var(--retail-accent);
+        z-index: -1;
+      }
+
+      > cx-page-slot {
+        display: flex;
+        align-items: center;
+        flex: none;
+        width: auto;
+        min-width: 0;
+        min-height: 64px;
+        margin: 0;
+        padding: 0;
+      }
+
+      > .RetailTheme {
+        display: none;
+      }
+
+      > .RetailPromoBar {
+        grid-row: 1;
+        grid-column: 1 / -1;
+        min-height: $promo;
+        margin-inline: calc(-1 * var(--retail-pad));
+        padding-inline: var(--retail-pad);
+        background: var(--retail-ink);
+      }
+
+      // explicit cells: the band behind row 2 takes all of its cells, auto-placement would avoid them
+      > .PreHeader,
+      > .SiteLogo,
+      > .SearchBox,
+      > .RetailMyStore,
+      > .SiteLogin,
+      > .MiniCart {
+        grid-row: 2;
+      }
+
+      > .SiteLogo {
+        grid-column: 1;
+      }
+
+      > .SearchBox {
+        grid-column: 2;
+      }
+
+      > .RetailMyStore {
+        grid-column: 3;
+      }
+
+      > .SiteLogin {
+        grid-column: 4;
+      }
+
+      > .MiniCart {
+        grid-column: 5;
+      }
+
+      > .SearchBox {
+        justify-content: stretch;
+
+        cx-searchbox {
+          flex: 1;
+        }
+      }
+
+      > .MiniCart {
+        justify-content: flex-end;
+      }
+
+      > .NavigationBar {
+        grid-row: 3;
+        grid-column: 1 / 3;
+        min-height: 44px;
+        color: var(--retail-ink);
+      }
+
+      > .RetailQuickLinks {
+        grid-row: 3;
+        grid-column: 3 / -1;
+        justify-content: flex-end;
+        min-height: 44px;
+        color: var(--retail-ink);
+      }
+
+      // language/currency: on the promo bar, at its right end
+      > .SiteContext {
+        grid-row: 1;
+        grid-column: -2 / -1;
+        justify-self: end;
+        min-height: $promo;
+        gap: 4px;
+        z-index: 1;
+
+        &::after {
+          content: none;
+        }
+
+        &:not(:has(select)) {
+          display: none;
+        }
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- promo bar
+  retail-paragraph.retail-promo-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: $promo;
+    color: #fff;
+    font-size: 12.5px;
+
+    .retail-promo__track {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px clamp(16px, 3vw, 44px);
+    }
+
+    .retail-promo__item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+
+      &::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--retail-deal);
+      }
+    }
+
+    b {
+      color: var(--retail-deal);
+      font-weight: 700;
+    }
+  }
+
+  // ---------------------------------------------------------------- logo
+  retail-banner.retail-logo {
+    display: block;
+
+    a {
+      display: block;
+      padding: 6px 8px;
+      border-radius: var(--retail-radius-s);
+      background: #fff;
+    }
+
+    img {
+      display: block;
+      height: 34px;
+      width: auto;
+      max-width: 42vw;
+    }
+  }
+
+  // ---------------------------------------------------------------- search
+  header cx-page-slot.SearchBox {
+    margin: 0;
+  }
+
+  @media (min-width: 992px) {
+    cx-searchbox {
+      width: 100%;
+      color: var(--retail-ink);
+
+      > div,
+      .searchbox {
+        width: 100%;
+      }
+
+      .cx-input-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      label.searchbox,
+      .cx-searchbox-container label {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+      }
+
+      .cx-label-inner-container {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        height: 42px;
+        padding: 0 0 0 14px;
+        border: 0;
+        border-radius: var(--retail-radius-s);
+        background: #fff;
+        overflow: hidden;
+
+        &:focus-within {
+          box-shadow: 0 0 0 3px var(--retail-deal);
+        }
+      }
+
+      input {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        color: var(--retail-ink);
+        font-size: 14px;
+
+        &:focus {
+          box-shadow: none;
+          border: 0;
+        }
+
+        &::placeholder {
+          color: var(--retail-muted);
+        }
+      }
+
+      button.reset {
+        border: 0;
+        background: transparent;
+        color: var(--retail-muted);
+      }
+
+      .search-icon {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 48px;
+        height: 100%;
+        border: 0;
+        border-radius: 0;
+        background: var(--retail-deal);
+        color: var(--retail-ink);
+
+        cx-icon {
+          color: inherit;
+          font-size: 16px;
+        }
+      }
+
+      // suggestions panel
+      .results {
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        width: auto;
+        border: 1px solid var(--retail-line);
+        border-radius: var(--retail-radius);
+        background: #fff;
+        color: var(--retail-ink);
+        box-shadow: var(--retail-shadow-lift);
+        overflow: hidden;
+
+        a,
+        .message {
+          color: var(--retail-ink);
+          border-color: var(--retail-line);
+        }
+
+        a:hover,
+        a:focus {
+          background: var(--retail-soft);
+          color: var(--retail-accent);
+        }
+
+        .price {
+          color: var(--retail-ink);
+          font-weight: 700;
+        }
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- my store
+  retail-my-store {
+    display: block;
+
+    .retail-my-store__link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+      text-decoration: none;
+      white-space: nowrap;
+
+      &:hover b {
+        text-decoration: underline;
+      }
+    }
+
+    .retail-my-store__icon {
+      flex: none;
+      width: 22px;
+      height: 22px;
+      background: currentColor;
+      // a shop front
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9l1.5-5h15L21 9v1a3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1-3 3 3 3 0 0 1-3-3 3 3 0 0 1-3 3 3 3 0 0 1-3-3zm2 5.6A4.9 4.9 0 0 0 6 15c.9 0 1.8-.3 2.5-.8.7.5 1.6.8 2.5.8h2c.9 0 1.8-.3 2.5-.8.7.5 1.6.8 2.5.8.3 0 .7 0 1-.1V21h-5v-4h-4v4H5z'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+    }
+
+    .retail-my-store__text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+
+      small {
+        font-size: 11px;
+        opacity: 0.8;
+      }
+
+      b {
+        max-width: 150px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 13.5px;
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- sign-in / account
+  header cx-page-slot.SiteLogin {
+    padding: 0;
+  }
+
+  header cx-login {
+    color: #fff;
+
+    > a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+
+      &::before {
+        content: '';
+        width: 22px;
+        height: 22px;
+        background: currentColor;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-9 2.2-9 5.5V22h18v-2.5c0-3.3-4.6-5.5-9-5.5z'/%3E%3C/svg%3E")
+          center / contain no-repeat;
+      }
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    .cx-login-greet {
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 11px;
+    }
+
+    cx-navigation-ui > nav > ul > li > button,
+    cx-navigation-ui > nav > ul > li > span {
+      padding: 0;
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-transform: none;
+
+      cx-icon {
+        color: inherit;
+      }
+    }
+
+    @media (min-width: 992px) {
+      cx-navigation-ui.flyout > nav > ul > li > .wrapper {
+        right: 0;
+        left: auto;
+        min-width: 230px;
+        margin-top: 12px;
+        padding: 8px;
+        border: 1px solid var(--retail-line);
+        border-radius: var(--retail-radius);
+        background: #fff;
+        color: var(--retail-ink);
+        box-shadow: var(--retail-shadow-lift);
+
+        a {
+          display: block;
+          padding: 7px 10px;
+          border-radius: var(--retail-radius-s);
+          color: var(--retail-ink);
+          font-size: 13.5px;
+          text-decoration: none;
+
+          &:hover {
+            background: var(--retail-soft);
+            color: var(--retail-accent);
+          }
+        }
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- basket
+  header cx-page-slot.MiniCart {
+    padding: 0;
+  }
+
+  cx-mini-cart a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    min-width: 0;
+    height: 42px;
+    padding: 0 12px;
+    border-radius: var(--retail-radius-s);
+    background: var(--retail-accent-dark);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--retail-ink);
+      color: #fff;
+    }
+
+    cx-icon {
+      color: inherit;
+      font-size: 18px;
+    }
+
+    .total {
+      font-size: 13.5px;
+    }
+
+    .count {
+      position: absolute;
+      top: -6px;
+      left: 22px;
+      display: grid;
+      place-items: center;
+      min-width: 20px;
+      height: 20px;
+      margin: 0;
+      padding: 0 5px;
+      border-radius: 10px;
+      background: var(--retail-deal);
+      color: var(--retail-ink);
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+  }
+
+  // ---------------------------------------------------------------- department mega menu (desktop)
+  @media (min-width: 992px) {
+    header cx-page-slot.NavigationBar {
+      position: static;
+      align-items: stretch;
+      background: transparent;
+
+      cx-category-navigation {
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        background: transparent;
+      }
+
+      cx-navigation-ui.flyout {
+        position: static;
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        background: transparent;
+
+        > nav {
+          display: flex;
+          flex: 1;
+          min-width: 0;
+        }
+
+        // one row; departments that do not fit scroll sideways (the mega menu is positioned
+        // against the header, so the scrolling list does not clip it)
+        > nav > ul {
+          display: flex;
+          flex-wrap: nowrap;
+          align-items: stretch;
+          margin: 0;
+          padding: 0;
+          list-style: none;
+          overflow-x: auto;
+          scrollbar-width: none;
+
+          &::-webkit-scrollbar {
+            display: none;
+          }
+        }
+
+        > nav > ul > li {
+          position: static;
+          display: flex;
+          align-items: center;
+          padding: 0;
+
+          &.back {
+            display: none;
+          }
+
+          > cx-generic-link a,
+          > button,
+          > span {
+            display: inline-flex;
+            align-items: center;
+            height: 44px;
+            margin: 0;
+            padding: 0 12px;
+            border: 0;
+            background: transparent;
+            color: var(--retail-ink);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0;
+            text-decoration: none;
+            text-transform: none;
+            white-space: nowrap;
+            cursor: pointer;
+          }
+
+          > cx-generic-link + button {
+            padding-left: 0;
+          }
+
+          > button cx-icon {
+            margin-left: 4px;
+            font-size: 10px;
+            color: var(--retail-muted);
+          }
+
+          &:hover,
+          &:focus-within,
+          &.is-open {
+            box-shadow: inset 0 -3px 0 var(--retail-accent);
+
+            > cx-generic-link a,
+            > button {
+              color: var(--retail-accent);
+            }
+          }
+
+          // the mega menu: the full width of the header, the department's sub-categories in columns
+          &:hover > .wrapper,
+          &:focus-within > .wrapper,
+          &.is-open > .wrapper {
+            display: block;
+            visibility: visible;
+            opacity: 1;
+          }
+
+          > .wrapper {
+            position: absolute;
+            left: var(--retail-pad);
+            right: var(--retail-pad);
+            top: 100%;
+            z-index: 40;
+            margin: 0;
+            padding: 20px 24px 24px;
+            border: 1px solid var(--retail-line);
+            border-top: 3px solid var(--retail-accent);
+            border-radius: 0 0 var(--retail-radius) var(--retail-radius);
+            background: #fff;
+            color: var(--retail-ink);
+            box-shadow: var(--retail-shadow-lift);
+
+            > cx-generic-link a {
+              display: inline-block;
+              margin-bottom: 12px;
+              color: var(--retail-accent);
+              font-size: 15px;
+              font-weight: 700;
+            }
+
+            .childs {
+              display: grid;
+              grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+              gap: 2px 24px;
+              margin: 0;
+              padding: 0;
+              list-style: none;
+            }
+
+            .childs .childs {
+              display: block;
+            }
+
+            li {
+              padding: 0;
+            }
+
+            h4,
+            .childs > li > span {
+              margin: 0 0 6px;
+              font-size: 13px;
+              font-weight: 700;
+              color: var(--retail-ink);
+            }
+
+            cx-generic-link a {
+              display: block;
+              padding: 6px 0;
+              color: var(--retail-text);
+              font-size: 14px;
+              text-decoration: none;
+
+              &:hover,
+              &:focus {
+                color: var(--retail-accent);
+                text-decoration: underline;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // narrower desktops: tighter menu entries, so the departments fit on one row
+    @media (max-width: 1279px) {
+      // three promo messages fit next to the language selector
+      retail-paragraph.retail-promo-bar .retail-promo__item:nth-child(n + 4) {
+        display: none;
+      }
+
+      header cx-page-slot.NavigationBar cx-navigation-ui.flyout > nav > ul > li {
+        > cx-generic-link a,
+        > button,
+        > span {
+          padding: 0 7px;
+          font-size: 13px;
+        }
+      }
+
+      cx-navigation-ui.retail-quick-links cx-generic-link a {
+        padding: 0 6px;
+        font-size: 12.5px;
+      }
+    }
+
+    // the layout is the containing block of the mega menu
+    cx-storefront > header cx-page-layout.header {
+      position: relative;
+    }
+  }
+
+  // ---------------------------------------------------------------- quick links (NavigationComponent, retail-quick-links)
+  // The component wraps its node in a parent entry: show that entry's links straight away.
+  // the class twice: outweighs Spartacus' phone rule that folds closed entries of a flyout menu
+  cx-navigation-ui.retail-quick-links.retail-quick-links {
+    display: block;
+    background: transparent;
+
+    > nav > ul {
+      display: flex;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    > nav > ul > li {
+      padding: 0;
+
+      &.back {
+        display: none;
+      }
+
+      > button,
+      > span,
+      > h4,
+      > cx-generic-link {
+        display: none;
+      }
+
+      > .wrapper {
+        position: static;
+        display: block;
+        visibility: visible;
+        opacity: 1;
+        height: auto;
+        overflow: visible;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+    }
+
+    .childs,
+    .childs[columns] {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 4px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .childs li {
+      display: block;
+      height: auto;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    cx-generic-link a {
+      display: inline-flex;
+      align-items: center;
+      height: 44px;
+      padding: 0 10px;
+      color: var(--retail-ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+
+      &:hover {
+        color: var(--retail-accent);
+        text-decoration: underline;
+      }
+    }
+
+    // the first quick link (Deals) in sale red
+    .childs > li:first-child a {
+      color: var(--retail-sale);
+      font-weight: 800;
+    }
+  }
+
+  // ---------------------------------------------------------------- language / currency
+  header cx-site-context-selector {
+    label {
+      display: flex;
+      align-items: center;
+      margin: 0;
+
+      span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    }
+
+    select {
+      min-height: 0;
+      height: 26px;
+      padding: 0 22px 0 8px;
+      border: 0;
+      background-color: transparent;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+
+      option {
+        color: var(--retail-ink);
+      }
+    }
+
+    cx-icon {
+      color: #fff;
+    }
+  }
+
+  // ---------------------------------------------------------------- breadcrumb row
+  cx-page-slot.BottomHeaderSlot {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--retail-max);
+    margin-inline: auto;
+    padding: 0 var(--retail-gutter);
+    background: transparent;
+
+    &:empty,
+    &.cx-bottom-header-slot:not(:has(cx-breadcrumb)) {
+      display: none;
+    }
+  }
+
+  cx-breadcrumb {
+    display: block;
+    width: 100%;
+    padding: 10px 0 0;
+    background: transparent;
+    color: var(--retail-muted);
+    text-align: left;
+    box-shadow: none;
+
+    nav,
+    ol,
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      margin: 0;
+      padding: 0;
+      font-size: 12.5px;
+      text-align: left;
+    }
+
+    a,
+    span {
+      color: var(--retail-muted);
+      text-transform: none;
+    }
+
+    a:hover {
+      color: var(--retail-accent);
+      text-decoration: underline;
+    }
+
+    h1 {
+      margin: 6px 0 0;
+      padding: 0;
+      color: var(--retail-ink);
+      font-size: clamp(22px, 2.4vw, 28px);
+      font-weight: 700;
+      text-align: left;
+      text-transform: none;
+    }
+  }
+
+  // pages that have a title of their own hide the breadcrumb's
+  cx-storefront:has(
+      cx-page-layout.RetailListingTemplate,
+      cx-page-layout.RetailProductTemplate,
+      cx-page-layout.RetailContentTemplate,
+      cx-page-layout.RetailLandingTemplate
+    )
+    cx-breadcrumb
+    h1 {
+    display: none;
+  }
+
+  // ---------------------------------------------------------------- main
+  cx-storefront > main {
+    min-height: 50vh;
+  }
+
+  // ---------------------------------------------------------------- service bar + footer
+  cx-storefront > footer {
+    margin-top: var(--retail-section);
+    background: var(--retail-ink);
+    color: #fff;
+
+    cx-page-layout.footer {
+      display: block;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      color: inherit;
+
+      > :where(cx-page-slot) {
+        display: block;
+        margin: 0;
+      }
+    }
+
+    cx-page-slot.RetailServiceBar {
+      padding: 0 var(--retail-pad);
+      background: var(--retail-soft);
+      color: var(--retail-ink);
+      border-top: 1px solid var(--retail-line);
+    }
+
+    cx-page-slot.Footer {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+      gap: 28px clamp(24px, 4vw, 64px);
+      padding: 36px var(--retail-pad) 0;
+    }
+  }
+
+  retail-paragraph.retail-services {
+    display: block;
+
+    ul {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 18px 16px 18px 52px;
+
+      &::before {
+        content: '✓';
+        position: absolute;
+        left: 12px;
+        top: 18px;
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--retail-accent);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      & + li {
+        border-left: 1px solid var(--retail-line);
+      }
+    }
+
+    b {
+      color: var(--retail-ink);
+      font-size: 14px;
+    }
+
+    span {
+      color: var(--retail-muted);
+      font-size: 13px;
+    }
+  }
+
+  // newsletter (footer and home)
+  retail-paragraph.retail-newsletter {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    h2,
+    h3 {
+      margin: 0;
+      color: inherit;
+      font-size: 18px;
+    }
+
+    p {
+      margin: 0;
+      opacity: 0.85;
+    }
+
+    .retail-newsletter__form {
+      display: flex;
+      gap: 6px;
+      max-width: 460px;
+
+      input {
+        flex: 1;
+        min-width: 0;
+        height: 42px;
+        border-color: transparent;
+      }
+
+      button {
+        flex: none;
+        height: 42px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: var(--retail-radius-s);
+        background: var(--retail-deal);
+        color: var(--retail-ink);
+        font-weight: 800;
+        cursor: pointer;
+
+        &:hover {
+          filter: brightness(0.94);
+        }
+      }
+    }
+
+    .retail-newsletter__thanks {
+      margin: 0;
+      padding: 10px 14px;
+      border-radius: var(--retail-radius-s);
+      background: color-mix(in srgb, var(--retail-ok) 85%, #000);
+      color: #fff;
+      opacity: 1;
+    }
+  }
+
+  cx-page-slot.Footer retail-paragraph.retail-newsletter {
+    grid-column: 1;
+    grid-row: 1;
+    color: #fff;
+  }
+
+  // the footer root's children are the columns: heading, then links
+  cx-footer-navigation {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    background: transparent;
+    color: #fff;
+
+    cx-navigation-ui {
+      display: block;
+      background: transparent;
+
+      > nav > ul {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      > nav > ul > li {
+        margin: 0;
+        padding: 0;
+
+        > span,
+        > button,
+        > h4 {
+          display: block;
+          margin: 0 0 8px;
+          padding: 0;
+          border: 0;
+          background: transparent;
+          color: #fff;
+          font-size: 14px;
+          font-weight: 700;
+          text-transform: none;
+          cursor: default;
+
+          cx-icon {
+            display: none;
+          }
+        }
+      }
+
+      .wrapper {
+        position: static;
+        display: block;
+        visibility: visible;
+        opacity: 1;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        color: #fff;
+      }
+
+      .childs {
+        display: block;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .childs li {
+        padding: 0;
+      }
+
+      a {
+        display: inline-block;
+        padding: 4px 0;
+        color: rgba(255, 255, 255, 0.72);
+        font-size: 13px;
+        text-decoration: none;
+
+        &:hover {
+          color: #fff;
+          text-decoration: underline;
+        }
+      }
+    }
+  }
+
+  retail-paragraph.retail-payments {
+    grid-column: 1 / -1;
+    display: block;
+    padding-top: 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+
+    .retail-rich {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 4px;
+      background: #fff;
+      color: var(--retail-ink);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+  }
+
+  retail-paragraph.retail-notice {
+    grid-column: 1 / -1;
+    display: block;
+    padding: 16px 0 26px;
+
+    .retail-rich {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 16px;
+    }
+
+    b {
+      font-size: 16px;
+    }
+
+    span {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 12px;
+    }
+  }
+
+  cx-scroll-to-top .cx-scroll-to-top-btn {
+    border-radius: 50%;
+    background: var(--retail-accent);
+    color: #fff;
+    box-shadow: var(--retail-shadow-lift);
+
+    cx-icon {
+      color: inherit;
+    }
+  }
+
+  // ---------------------------------------------------------------- phones and tablets
+  @media (max-width: 991px) {
+    cx-storefront > header {
+      top: -$promo;
+
+      cx-page-layout.header {
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        column-gap: 8px;
+        padding: 0 12px;
+
+        > cx-page-slot {
+          min-height: 56px;
+        }
+
+        > .RetailPromoBar {
+          margin-inline: -12px;
+          padding-inline: 12px;
+        }
+
+        > .PreHeader {
+          grid-column: 1;
+        }
+
+        > .SiteLogo {
+          grid-column: 2;
+        }
+
+        > .SearchBox {
+          grid-column: 3;
+          justify-content: flex-end;
+        }
+
+        > .MiniCart {
+          grid-column: 4;
+        }
+
+        &::before {
+          margin-inline: -12px;
+        }
+      }
+    }
+
+    // one promo message at a time, taking turns
+    retail-paragraph.retail-promo-bar {
+      .retail-promo__track {
+        display: grid;
+        width: 100%;
+      }
+
+      .retail-promo__item {
+        grid-area: 1 / 1;
+        justify-content: center;
+        opacity: 0;
+        transform: translateY(6px);
+        transition:
+          opacity 0.35s,
+          transform 0.35s;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        &.is-active {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      // before the browser takes over: the first message
+      .retail-promo__track:not(:has(.is-active)) .retail-promo__item:first-child {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    retail-banner.retail-logo {
+      a {
+        padding: 4px 6px;
+      }
+
+      img {
+        height: 28px;
+      }
+    }
+
+    cx-hamburger-menu button,
+    cx-hamburger-menu button.is-active {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      background: transparent;
+
+      .hamburger-inner,
+      .hamburger-inner::before,
+      .hamburger-inner::after {
+        background-color: #fff;
+      }
+    }
+
+    cx-searchbox {
+      button.search,
+      .search-icon {
+        color: #fff;
+
+        cx-icon {
+          color: inherit;
+        }
+      }
+
+      .results {
+        background: #fff;
+        color: var(--retail-ink);
+
+        a,
+        .message {
+          color: var(--retail-ink);
+        }
+      }
+    }
+
+    cx-mini-cart a {
+      height: 40px;
+      padding: 0 10px;
+      background: transparent;
+
+      .total {
+        display: none;
+      }
+    }
+
+    // the drawer
+    cx-storefront > header cx-page-layout.navigation {
+      background: #fff;
+      color: var(--retail-ink);
+      overflow-y: auto;
+      max-height: calc(100vh - 56px);
+
+      cx-page-slot {
+        padding: 4px 16px;
+      }
+
+      cx-login {
+        > a {
+          display: flex;
+          justify-content: center;
+          width: 100%;
+          margin: 10px 0;
+          padding: 10px;
+          border-radius: var(--retail-radius-s);
+          background: var(--retail-accent);
+          color: #fff;
+          font-weight: 700;
+          text-decoration: none;
+        }
+
+        .cx-login-greet {
+          color: var(--retail-muted);
+        }
+
+        cx-navigation-ui > nav > ul > li > button {
+          color: var(--retail-ink);
+        }
+      }
+
+      retail-my-store .retail-my-store__link {
+        padding: 8px 0;
+        color: var(--retail-ink);
+      }
+
+      cx-navigation-ui {
+        background: transparent;
+        color: var(--retail-ink);
+
+        nav > ul > li > cx-generic-link a,
+        nav > ul > li > button,
+        nav > ul > li > span,
+        .wrapper a {
+          color: var(--retail-ink);
+          font-weight: 600;
+          text-transform: none;
+          border-color: var(--retail-line);
+        }
+      }
+
+      cx-navigation-ui.retail-quick-links.retail-quick-links {
+        .childs[columns] {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        cx-generic-link a {
+          height: 40px;
+          padding: 0;
+          font-size: 14px;
+        }
+      }
+
+      cx-site-context-selector {
+        select {
+          color: var(--retail-ink);
+          border: 1px solid var(--retail-line);
+        }
+
+        cx-icon {
+          color: var(--retail-ink);
+        }
+      }
+    }
+
+    retail-paragraph.retail-services ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      li:nth-child(odd) {
+        border-left: 0;
+      }
+
+      li:nth-child(n + 3) {
+        border-top: 1px solid var(--retail-line);
+      }
+    }
+
+    cx-storefront > footer cx-page-slot.Footer {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    cx-page-slot.Footer retail-paragraph.retail-newsletter,
+    cx-footer-navigation {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    cx-footer-navigation cx-navigation-ui > nav > ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 575px) {
+    retail-paragraph.retail-services {
+      li {
+        padding: 12px 8px 12px 42px;
+
+        &::before {
+          left: 8px;
+          top: 12px;
+          width: 24px;
+          height: 24px;
+          font-size: 12px;
+        }
+      }
+
+      span {
+        font-size: 12px;
+      }
+    }
+  }
+}

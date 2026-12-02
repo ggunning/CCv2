@@ -1,0 +1,13 @@
+# Retail 09: what the sample site shows beyond the generated CMS (04): the customer coupons of 08 with their claim
+# links, on My coupons and on the Deals page. Run after 04, before the sync (07). Re-runnable.
+# The two slots are written with their full component lists: keep them in step with 04_content.impex.
+
+$ccv=catalogVersion(CatalogVersion.catalog(Catalog.id[default=retail-spaContentCatalog]),CatalogVersion.version[default=Staged])[default=retail-spaContentCatalog:Staged]
+$coupons="<h2>Coupons for members</h2><p>Claim a coupon and it waits under My coupons until you use it in the basket.</p><ul><li><b>RETAIL-WELCOME10</b> 10% off your order. <a href='/my-account/coupon/claim/RETAIL-WELCOME10'>Claim it</a></li><li><b>RETAIL-5OFF50</b> 5 EUR off orders over 50 EUR. <a href='/my-account/coupon/claim/RETAIL-5OFF50'>Claim it</a></li><li><b>RETAIL-CAMERA25</b> 25 EUR off a camera over 300 EUR. <a href='/my-account/coupon/claim/RETAIL-CAMERA25'>Claim it</a></li></ul>"
+
+INSERT_UPDATE CMSParagraphComponent;$ccv[unique=true];uid[unique=true];name;content[lang=en];content[lang=de];styleClasses
+;;RetailCouponsText;Retail coupons to claim;$coupons;$coupons;retail-callout
+
+INSERT_UPDATE ContentSlot;$ccv[unique=true];uid[unique=true];cmsComponents(uid,$ccv)
+;;coupons-BodyContentSlot;RetailCouponsText,MyCouponsComponent
+;;deals-BodyContentSlot;RetailDealOfTheDay,RetailShelfDealsPage,RetailCouponsText,RetailShelfClearance

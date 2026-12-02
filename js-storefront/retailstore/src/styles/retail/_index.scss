@@ -1,0 +1,20 @@
+// Retail: the look of this storefront (a big retailer: dense, white, deals). Loaded after the
+// Spartacus styles (see styles.scss).
+//
+// Everything is scoped to `body.retail` (index.html), which also gives these rules the extra
+// specificity to win over the Spartacus defaults without !important.
+//
+//   tokens    colours (--retail-accent / -sale / -deal come from the CMS), type, spacing; maps
+//             them onto the Spartacus --cx-* variables
+//   controls  buttons, links, form fields, stars
+//   chrome    promo bar, header, mega menu, quick links, breadcrumb, service bar, footer
+//   home      hero carousel, department circles, deal of the day, campaign tiles, brands
+//   shop      product card and shelves, listing (category + search), product page
+//   flows     basket, sign-in, account, checkout, content pages
+
+@import 'tokens';
+@import 'controls';
+@import 'chrome';
+@import 'home';
+@import 'shop';
+@import 'flows';

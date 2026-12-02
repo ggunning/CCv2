@@ -1,0 +1,654 @@
+// Home and landing pages: hero carousel, department circles, deal of the day, shelves, campaign
+// tiles, brands, newsletter. Product cards are in _shop.
+body.retail {
+  // ---------------------------------------------------------------- page frame
+  cx-page-layout.RetailHomeTemplate,
+  cx-page-layout.RetailLandingTemplate {
+    display: block;
+    max-width: var(--retail-max);
+    margin-inline: auto;
+    padding: 14px var(--retail-gutter) 0;
+
+    // :where(): no weight, so the slot looks below (grid, flex, carousel) win
+    > :where(cx-page-slot) {
+      display: block;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    > cx-page-slot {
+      &:not(:empty) + cx-page-slot:not(:empty) {
+        margin-top: var(--retail-section);
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- hero carousel
+  // All `retail-hero` banners of a slot are one carousel (HeroCarousel): the slides lie on top of
+  // each other, the active one shows. Before the browser takes over, only the first one shows.
+  cx-page-slot:not(.retail-hero-carousel) > retail-banner.retail-hero ~ retail-banner.retail-hero {
+    display: none;
+  }
+
+  // (the page frame sets its slots to display: block; this has to win)
+  .retail-hero-carousel,
+  cx-page-layout > cx-page-slot.retail-hero-carousel {
+    position: relative;
+    display: grid;
+
+    > retail-banner.retail-hero {
+      grid-area: 1 / 1;
+      visibility: hidden;
+      opacity: 0;
+      transition:
+        opacity 0.5s,
+        visibility 0.5s;
+
+      &.is-active {
+        visibility: visible;
+        opacity: 1;
+      }
+    }
+  }
+
+  retail-banner.retail-hero {
+    --hero-bg: var(--retail-accent);
+    --hero-ink: #fff;
+    --hero-btn: var(--retail-deal);
+    --hero-btn-ink: var(--retail-ink);
+    display: block;
+    min-width: 0;
+
+    &.retail-hero-sale {
+      --hero-bg: var(--retail-sale);
+    }
+
+    &.retail-hero-new {
+      --hero-bg: var(--retail-accent);
+    }
+
+    &.retail-hero-pickup {
+      --hero-bg: var(--retail-deal);
+      --hero-ink: var(--retail-ink);
+      --hero-btn: var(--retail-ink);
+      --hero-btn-ink: #fff;
+    }
+
+    .retail-hero__slide {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      align-items: center;
+      min-height: clamp(240px, 27vw, 360px);
+      border-radius: var(--retail-radius);
+      background: var(--hero-bg);
+      color: var(--hero-ink);
+      overflow: hidden;
+      isolation: isolate;
+
+      // a soft light behind the artwork
+      &::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        right: -8%;
+        top: -30%;
+        width: 55%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.28), transparent 65%);
+      }
+    }
+
+    .retail-hero__copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      padding: clamp(22px, 4vw, 56px);
+    }
+
+    .retail-eyebrow {
+      padding: 4px 8px;
+      border-radius: 3px;
+      background: var(--hero-btn);
+      color: var(--hero-btn-ink);
+    }
+
+    .retail-hero__title {
+      margin: 0;
+      color: inherit;
+      font-size: clamp(26px, 3.6vw, 48px);
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+
+    .retail-rich p {
+      max-width: 46ch;
+      margin: 0;
+      font-size: clamp(14px, 1.2vw, 16px);
+      opacity: 0.92;
+    }
+
+    a.retail-btn {
+      margin-top: 6px;
+      background: var(--hero-btn);
+      color: var(--hero-btn-ink);
+
+      &:hover {
+        background: #fff;
+        color: var(--retail-ink);
+      }
+    }
+
+    .retail-hero__art {
+      align-self: stretch;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+
+      cx-media {
+        display: block;
+        width: min(100%, 340px);
+      }
+
+      img {
+        width: 100%;
+        height: auto;
+        filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.18));
+      }
+    }
+  }
+
+  .retail-hero__controls {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.32);
+    transform: translateX(-50%);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .retail-hero__arrow {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--retail-ink);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .retail-hero__dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .retail-hero__dot {
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55);
+    cursor: pointer;
+    transition:
+      width 0.25s,
+      background 0.25s;
+
+    &.is-active {
+      width: 22px;
+      background: #fff;
+    }
+  }
+
+  // ---------------------------------------------------------------- department circles
+  cx-page-slot.RetailDepartments,
+  cx-page-slot.RetailLandingTiles:has(retail-banner.retail-department) {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: clamp(8px, 1.6vw, 22px);
+    justify-content: space-between;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  retail-banner.retail-department {
+    display: block;
+    flex: 0 0 auto;
+    width: clamp(84px, 10vw, 128px);
+    scroll-snap-align: start;
+
+    .retail-dept__link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: var(--retail-ink);
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .retail-dept__circle {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      aspect-ratio: 1;
+      border: 2px solid transparent;
+      border-radius: 50%;
+      background: var(--retail-soft);
+      overflow: hidden;
+      transition:
+        border-color 0.2s,
+        transform 0.2s;
+
+      cx-media {
+        display: block;
+        width: 74%;
+        height: 74%;
+      }
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        mix-blend-mode: multiply;
+      }
+    }
+
+    .retail-dept__initial {
+      color: var(--retail-accent);
+      font-size: 34px;
+      font-weight: 800;
+    }
+
+    .retail-dept__name {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .retail-dept__count {
+      color: var(--retail-muted);
+      font-size: 11.5px;
+    }
+
+    a:hover .retail-dept__circle {
+      border-color: var(--retail-accent);
+      transform: translateY(-2px);
+    }
+  }
+
+  // ---------------------------------------------------------------- deal of the day
+  cx-page-slot.RetailDeals,
+  cx-page-layout.RetailLandingTemplate > cx-page-slot.BodyContent:has(retail-banner.retail-deal) {
+    display: grid;
+    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+    gap: var(--retail-gap) clamp(12px, 2vw, 24px);
+    align-items: stretch;
+    padding: clamp(12px, 1.6vw, 20px);
+    border-radius: var(--retail-radius);
+    background: var(--retail-deal-soft);
+
+    > retail-banner.retail-deal {
+      grid-column: 1;
+    }
+
+    > retail-shelf {
+      grid-column: 2;
+      min-width: 0;
+    }
+
+    // further shelves (clearance on the deals page) take the full width
+    > retail-shelf ~ retail-shelf {
+      grid-column: 1 / -1;
+    }
+  }
+
+  retail-banner.retail-deal {
+    display: block;
+
+    .retail-deal__inner {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      height: 100%;
+      padding: 18px;
+      border-radius: var(--retail-radius);
+      background: var(--retail-sale);
+      color: #fff;
+    }
+
+    .retail-deal__flag {
+      padding: 3px 8px;
+      border-radius: 3px;
+      background: var(--retail-deal);
+      color: var(--retail-ink);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 0;
+      color: #fff;
+      font-size: clamp(22px, 2.2vw, 30px);
+      font-weight: 800;
+      line-height: 1.05;
+    }
+
+    .retail-rich p {
+      margin: 0;
+      font-size: 13.5px;
+      opacity: 0.92;
+    }
+
+    .retail-deal__clock {
+      display: flex;
+      gap: 6px;
+      margin: 4px 0;
+    }
+
+    .retail-deal__unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 52px;
+      padding: 6px 4px;
+      border-radius: var(--retail-radius-s);
+      background: var(--retail-ink);
+      color: #fff;
+
+      b {
+        font-size: 24px;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+      }
+
+      small {
+        margin-top: 2px;
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        opacity: 0.7;
+      }
+    }
+
+    a.retail-btn {
+      margin-top: auto;
+      background: #fff;
+      color: var(--retail-sale);
+
+      &:hover {
+        background: var(--retail-deal);
+        color: var(--retail-ink);
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- campaign tiles
+  cx-page-slot.RetailCampaigns,
+  cx-page-slot.RetailLandingTiles:has(retail-banner.retail-campaign) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--retail-gap);
+  }
+
+  retail-banner.retail-campaign {
+    --tile-bg: var(--retail-accent-soft);
+    --tile-ink: var(--retail-ink);
+    display: block;
+
+    &:nth-child(2) {
+      --tile-bg: var(--retail-sale-soft);
+    }
+
+    &.retail-campaign-members {
+      --tile-bg: var(--retail-ink);
+      --tile-ink: #fff;
+    }
+
+    .retail-campaign__link {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+      min-height: 150px;
+      border-radius: var(--retail-radius);
+      background: var(--tile-bg);
+      color: var(--tile-ink);
+      text-decoration: none;
+      overflow: hidden;
+      transition: box-shadow 0.2s;
+
+      &:hover {
+        box-shadow: var(--retail-shadow-lift);
+
+        .retail-campaign__cta {
+          text-decoration: underline;
+        }
+      }
+    }
+
+    .retail-campaign__copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      flex: 1;
+      padding: 18px 20px;
+    }
+
+    .retail-eyebrow {
+      color: var(--retail-sale);
+    }
+
+    &.retail-campaign-members .retail-eyebrow {
+      color: var(--retail-deal);
+    }
+
+    .retail-campaign__title {
+      font-size: clamp(18px, 1.7vw, 22px);
+      font-weight: 800;
+      line-height: 1.12;
+    }
+
+    .retail-rich p {
+      margin: 0;
+      font-size: 13px;
+      opacity: 0.85;
+    }
+
+    .retail-campaign__cta {
+      margin-top: auto;
+      color: var(--retail-accent);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    &.retail-campaign-members .retail-campaign__cta {
+      color: var(--retail-deal);
+    }
+
+    .retail-campaign__art {
+      flex: 0 0 38%;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- brands
+  cx-page-slot.RetailBrands,
+  cx-page-slot.RetailLandingTiles:has(retail-banner.retail-brand) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+  }
+
+  cx-page-slot.RetailBrands:not(:empty)::before {
+    content: 'Shop by brand';
+    grid-column: 1 / -1;
+    color: var(--retail-ink);
+    font-size: clamp(18px, 1.8vw, 22px);
+    font-weight: 700;
+  }
+
+  retail-banner.retail-brand {
+    display: block;
+
+    .retail-brand__link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 84px;
+      padding: 10px;
+      border: 1px solid var(--retail-line);
+      border-radius: var(--retail-radius);
+      background: #fff;
+      color: var(--retail-ink);
+      text-align: center;
+      text-decoration: none;
+      transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+
+      &:hover {
+        border-color: var(--retail-accent);
+        box-shadow: var(--retail-shadow);
+      }
+
+      img {
+        max-height: 40px;
+        width: auto;
+      }
+    }
+
+    .retail-brand__name {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+    }
+
+    .retail-brand__cta {
+      color: var(--retail-accent);
+      font-size: 12px;
+      font-weight: 600;
+    }
+  }
+
+  // ---------------------------------------------------------------- newsletter (home)
+  cx-page-slot.RetailNewsletter retail-paragraph.retail-newsletter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 14px 28px;
+    padding: clamp(20px, 3vw, 36px);
+    border-radius: var(--retail-radius);
+    background: var(--retail-accent);
+    color: #fff;
+
+    h2 {
+      font-size: clamp(20px, 2vw, 26px);
+    }
+
+    .retail-newsletter__form {
+      max-width: none;
+    }
+  }
+
+  // ---------------------------------------------------------------- smaller screens
+  @media (max-width: 991px) {
+    retail-banner.retail-hero {
+      .retail-hero__slide {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.6fr);
+      }
+    }
+
+    cx-page-slot.RetailDeals,
+    cx-page-layout.RetailLandingTemplate > cx-page-slot.BodyContent:has(retail-banner.retail-deal) {
+      grid-template-columns: minmax(0, 1fr);
+
+      > retail-banner.retail-deal,
+      > retail-shelf {
+        grid-column: 1;
+      }
+    }
+
+    cx-page-slot.RetailCampaigns,
+    cx-page-slot.RetailLandingTiles:has(retail-banner.retail-campaign) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    cx-page-slot.RetailNewsletter retail-paragraph.retail-newsletter {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    cx-page-slot.RetailDepartments {
+      justify-content: flex-start;
+    }
+  }
+
+  @media (max-width: 575px) {
+    retail-banner.retail-hero {
+      .retail-hero__slide {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+        padding-bottom: 42px;
+      }
+
+      .retail-hero__art {
+        position: absolute;
+        right: -24px;
+        bottom: -20px;
+        width: 46%;
+        opacity: 0.3;
+        z-index: -1;
+      }
+    }
+
+    retail-banner.retail-department {
+      width: 80px;
+    }
+
+    retail-banner.retail-deal {
+      .retail-deal__unit {
+        min-width: 46px;
+
+        b {
+          font-size: 20px;
+        }
+      }
+    }
+  }
+}

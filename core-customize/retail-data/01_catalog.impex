@@ -1,0 +1,123 @@
+# Retail 01: product catalog retailProductCatalog, its department tree and the Retail classification.
+#
+# The Retail sample store sells what a big electronics-and-DIY chain sells: cameras, video, photo accessories,
+# batteries, memory cards, power tools and hand tools. 02_products.groovy copies the products into the
+# departments below from the electronics and powertools sample catalogs (real pictures, specs, reviews).
+#
+# Codes the search relies on (the cloned electronicsIndex, 05_solr.groovy):
+#   root category "1"      = the category facet and the breadcrumb root (as in the sample catalogs)
+#   root category "brands" = the brand facet; 02 adds one child per brand it copies (brand_<n>, sample codes)
+# Classification RetailClassification/1.0, class retailPricing: wasPrice (the price before the deal) and badge
+# (Bestseller, New, Online only, Deal). The retailstore app shows them on its product cards (OCC classifications).
+# Re-runnable (INSERT_UPDATE). Staged only: 10_sync.groovy publishes to Online.
+
+$catalog=retailProductCatalog
+$cv=catalogVersion(catalog(id[default=$catalog]),version[default='Staged'])[unique=true,default=$catalog:Staged]
+$super=supercategories(code,$cv)
+
+INSERT_UPDATE Catalog;id[unique=true];name[lang=en];name[lang=de];defaultCatalog
+;$catalog;Retail Product Catalog;Retail Produktkatalog;false
+
+INSERT_UPDATE CatalogVersion;catalog(id)[unique=true];version[unique=true];active;languages(isoCode)
+;$catalog;Staged;false;en,de
+;$catalog;Online;true;en,de
+
+# The promotion engine only evaluates carts whose products' catalog version is mapped to a rule engine context
+# (without this no Retail promotion fires; the sample catalogs have the same two rows)
+INSERT_UPDATE CatalogVersionToRuleEngineContextMapping;context(name)[unique=true];catalogVersion(catalog(id),version)[unique=true]
+;promotions-context;$catalog:Online
+;promotions-preview-context;$catalog:Staged
+
+INSERT_UPDATE Category;code[unique=true];name[lang=en];name[lang=de];$cv
+;1;All departments;Alle Abteilungen
+;brands;Brands;Marken
+;r-cameras;Cameras;Kameras
+;r-video;Video & optics;Video & Optik
+;r-photo-acc;Photo accessories;Foto-Zubehör
+;r-power;Batteries & chargers;Akkus & Ladegeräte
+;r-memory;Memory cards;Speicherkarten
+;r-power-tools;Power tools;Elektrowerkzeuge
+;r-hand-tools;Hand tools;Handwerkzeuge
+;r-dslr;Digital SLR & lenses;Spiegelreflex & Objektive
+;r-compact;Compact cameras;Kompaktkameras
+;r-film-cameras;Film cameras;Analogkameras
+;r-camcorders;Camcorders;Camcorder
+;r-webcams;Webcams;Webcams
+;r-binoculars;Binoculars;Ferngläser
+;r-flashes;Camera flashes;Blitzgeräte
+;r-films;Films & darkroom;Filme & Dunkelkammer
+;r-tapes;Video tapes;Videokassetten
+;r-cables;Camera cables;Kamerakabel
+;r-batteries;Rechargeable batteries;Akkus
+;r-chargers;Battery chargers;Ladegeräte
+;r-adapters;Power adapters;Netzteile
+;r-flash-memory;Flash memory;Flash-Speicher
+;r-drills;Drills & bits;Bohrmaschinen & Bits
+;r-grinders;Angle grinders;Winkelschleifer
+;r-sanders;Sanders;Schleifer
+;r-saws;Circular saws & jigsaws;Kreis- & Stichsägen
+;r-rotary;Rotary hammers;Bohrhämmer
+;r-hand-saws;Hand saws;Handsägen
+;r-screwdrivers;Screwdrivers & nut drivers;Schraubendreher
+;r-hammers;Hammers & punches;Hämmer & Durchschläge
+;r-measuring;Measuring & layout;Messen & Anreißen
+;r-cutting;Cutting & stripping;Schneiden & Abisolieren
+
+INSERT_UPDATE CategoryCategoryRelation;source(code,$cv)[unique=true];target(code,$cv)[unique=true]
+;1;r-cameras
+;1;r-video
+;1;r-photo-acc
+;1;r-power
+;1;r-memory
+;1;r-power-tools
+;1;r-hand-tools
+;r-cameras;r-dslr
+;r-cameras;r-compact
+;r-cameras;r-film-cameras
+;r-video;r-camcorders
+;r-video;r-webcams
+;r-video;r-binoculars
+;r-photo-acc;r-flashes
+;r-photo-acc;r-films
+;r-photo-acc;r-tapes
+;r-photo-acc;r-cables
+;r-power;r-batteries
+;r-power;r-chargers
+;r-power;r-adapters
+;r-memory;r-flash-memory
+;r-power-tools;r-drills
+;r-power-tools;r-grinders
+;r-power-tools;r-sanders
+;r-power-tools;r-saws
+;r-power-tools;r-rotary
+;r-hand-tools;r-hand-saws
+;r-hand-tools;r-screwdrivers
+;r-hand-tools;r-hammers
+;r-hand-tools;r-measuring
+;r-hand-tools;r-cutting
+
+# --- classification: was price and badge ------------------------------------------------------------
+$sys=RetailClassification
+$sysVersion=1.0
+$clv=catalogVersion(catalog(id[default=$sys]),version[default=$sysVersion])[unique=true,default=$sys:$sysVersion]
+$sysv=systemVersion(catalog(id[default=$sys]),version[default=$sysVersion])[unique=true,default=$sys:$sysVersion]
+
+INSERT_UPDATE ClassificationSystem;id[unique=true];name[lang=en]
+;$sys;Retail classification
+
+INSERT_UPDATE ClassificationSystemVersion;catalog(id)[unique=true];version[unique=true];active;languages(isoCode)
+;$sys;$sysVersion;true;en,de
+
+INSERT_UPDATE ClassificationClass;code[unique=true];name[lang=en];name[lang=de];$clv;allowedPrincipals(uid)[default='customergroup']
+;retailPricing;Retail pricing;Preisangaben
+
+INSERT_UPDATE ClassificationAttribute;code[unique=true];name[lang=en];name[lang=de];$sysv
+;wasPrice;Was price;Statt-Preis
+;badge;Badge;Kennzeichen
+
+INSERT_UPDATE ClassificationAttributeUnit;code[unique=true];symbol;unitType;name[lang=en];$sysv
+;retailEUR;EUR;currency;Euro
+
+INSERT_UPDATE ClassAttributeAssignment;classificationClass(code,$clv)[unique=true];classificationAttribute(code,$sysv)[unique=true];position;attributeType(code[default=string]);unit(code,$sysv);listable[default=true];searchable[default=false];$sysv
+;retailPricing;wasPrice;1;number;retailEUR
+;retailPricing;badge;2;string;
