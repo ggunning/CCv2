@@ -2,6 +2,8 @@ package com.casi.serviceocc.direct;
 
 import com.casi.returnsocc.s4.S4ODataClient;
 import com.casi.returnsocc.s4.S4ODataClient.S4Exception;
+import com.casi.serviceocc.clm.ClmClient.ClmException;
+import com.casi.serviceocc.clm.LoyaltyService;
 import com.casi.serviceocc.ssc.SscCaseClient;
 import com.casi.serviceocc.ssc.SscCaseClient.SscException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -27,7 +29,9 @@ import org.apache.log4j.Logger;
  *     (currency, payment terms, Incoterms, shipping condition, tax classification) is copied from the reference
  *     customer, without blocks: consumers pay at checkout, nobody approves them;
  *  2. an individual customer in SAP Sales and Service Cloud, with the S/4 numbers as external IDs;
- *  3. the owner of a newsletter subscription with the same email address, which becomes their consent.
+ *  3. the owner of a newsletter subscription with the same email address, which becomes their consent;
+ *  4. a member of the loyalty program: a wallet in SAP Customer Loyalty Management whose customer ID is the S/4
+ *     number, and the club membership (LoyaltyService; only where loyalty is set up for the site).
  * The S/4 customer number is kept in Customer.customerID; a second call finds it and only does what is missing,
  * so the method can be repeated (registration event, the storefront after a guest's upgrade, self-service).
  */
@@ -47,6 +51,7 @@ public class ConsumerAccountService
 	private ModelService modelService;
 	private CustomerNameStrategy customerNameStrategy;
 	private NewsletterService newsletterService;
+	private LoyaltyService loyaltyService;
 
 	private volatile Map<String, Object> referenceSalesArea;
 	private volatile long referenceUntil;
@@ -110,6 +115,23 @@ public class ConsumerAccountService
 				LOG.warn("CASI Direct: no Sales and Service Cloud customer for " + customer.getUid() + ": " + e.getMessage());
 				steps.add(step("Sales and Service Cloud", "Individual customer not created: " + e.getMessage(), false));
 				complete = false;
+			}
+		}
+		if (number != null && loyaltyService != null)
+		{
+			try
+			{
+				final String wallet = loyaltyService.ensureWallet(customer, site, number);
+				if (wallet != null)
+				{
+					steps.add(step("Customer Loyalty Management", wallet, true));
+				}
+			}
+			catch (final ClmException e)
+			{
+				LOG.warn("CASI Direct: no loyalty wallet for " + customer.getUid() + ": " + e.getMessage());
+				// not part of "complete": the wallet is made up for in My wallet, and the kits must still be registered
+				steps.add(step("Customer Loyalty Management", "Wallet not created: " + e.getMessage(), false));
 			}
 		}
 		try
@@ -366,5 +388,10 @@ public class ConsumerAccountService
 	public void setNewsletterService(final NewsletterService newsletterService)
 	{
 		this.newsletterService = newsletterService;
+	}
+
+	public void setLoyaltyService(final LoyaltyService loyaltyService)
+	{
+		this.loyaltyService = loyaltyService;
 	}
 }

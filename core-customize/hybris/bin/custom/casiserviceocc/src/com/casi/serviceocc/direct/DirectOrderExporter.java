@@ -2,6 +2,7 @@ package com.casi.serviceocc.direct;
 
 import com.casi.returnsocc.s4.S4ODataClient;
 import com.casi.returnsocc.s4.S4ODataClient.S4Exception;
+import com.casi.serviceocc.clm.LoyaltyService;
 import com.fasterxml.jackson.databind.JsonNode;
 import de.hybris.platform.commerceservices.enums.CustomerType;
 import de.hybris.platform.core.model.order.AbstractOrderEntryModel;
@@ -43,6 +44,7 @@ public class DirectOrderExporter
 	private ModelService modelService;
 	private ConsumerAccountService consumerAccountService;
 	private ProductRegistrationService productRegistrationService;
+	private LoyaltyService loyaltyService;
 
 	/** Sends the order unless it was sent already; returns the S/4 order number or null. Never throws. */
 	public String export(final OrderModel order)
@@ -76,6 +78,11 @@ public class DirectOrderExporter
 			{
 				// the kits get serial numbers and are registered to the consumer (never throws)
 				productRegistrationService.registerOrder(order);
+			}
+			if (!oneTime && loyaltyService != null)
+			{
+				// the order's loyalty points, where the shop has the feature "earn" (never throws)
+				loyaltyService.orderPlaced(order);
 			}
 			return number;
 		}
@@ -236,5 +243,10 @@ public class DirectOrderExporter
 	public void setProductRegistrationService(final ProductRegistrationService productRegistrationService)
 	{
 		this.productRegistrationService = productRegistrationService;
+	}
+
+	public void setLoyaltyService(final LoyaltyService loyaltyService)
+	{
+		this.loyaltyService = loyaltyService;
 	}
 }

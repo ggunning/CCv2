@@ -32,6 +32,13 @@
         <property name="userService" ref="userService"/>
     </bean>
 
+    <!-- Loyalty: the signed-in customer's wallet in SAP Customer Loyalty Management (My wallet) -->
+    <bean id="casiLoyaltyController" class="com.casi.serviceocc.controllers.LoyaltyController">
+        <property name="loyaltyService" ref="casiLoyaltyService"/>
+        <property name="userService" ref="userService"/>
+        <property name="baseSiteService" ref="baseSiteService"/>
+    </bean>
+
     <!-- CASI Direct -> Engagement Cloud: what the storefront reports, and the abandoned-cart clock of the cart page -->
     <bean id="casiEngagementController" class="com.casi.serviceocc.controllers.EngagementController">
         <property name="engagementEvents" ref="casiEngagementEvents"/>

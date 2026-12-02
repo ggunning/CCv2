@@ -255,6 +255,7 @@ steps `dstore` ... `dsender` of `python main.py casi run --env d1|d2|d3` (status
 | 9b | `21_casidirect_content.groovy` (footer newsletter box, /newsletter pages, My products, /register, menu link) | - |
 | 10 | mail sender on the casidirect email pages (`casi mail`, content catalog casidirectContentCatalog) | - |
 | 11 | `24_casidirect_engagement.groovy` (step `dengage`: destination to SAP Engagement Cloud + abandoned-cart cron job) | `HOST`, `TOKEN_URL`, `BUSINESS_AREA` from the `EC_*` keys in .env |
+| 12 | `25_casidirect_loyalty.groovy` (step `dloyalty`: destination to SAP Customer Loyalty Management + the My wallet page) | `HOST`, `TOKEN_URL`, `TOKEN_RESOURCE`, `WORKSPACE_ID` from the `CLM_*` keys in .env; `REGION_ID`, `BRAND_ID`, `CLUB_ID`, `STORE_ID` looked up in the workspace |
 
 ### Engagement events (SAP Engagement Cloud, built 2026-12-01)
 

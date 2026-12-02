@@ -9,6 +9,16 @@
         <property name="flexibleSearchService" ref="flexibleSearchService"/>
     </bean>
 
+    <!-- Loyalty: SAP Customer Loyalty Management through the consumed destination casiLoyaltyDestination; without it
+         nothing happens. Sites: casiserviceocc.loyalty.sites; what a shop offers: casiserviceocc.loyalty.features. -->
+    <bean id="casiClmClient" class="com.casi.serviceocc.clm.ClmClient">
+        <property name="flexibleSearchService" ref="flexibleSearchService"/>
+    </bean>
+
+    <bean id="casiLoyaltyService" class="com.casi.serviceocc.clm.LoyaltyService">
+        <property name="client" ref="casiClmClient"/>
+    </bean>
+
     <!-- ===== CASI Direct (B2C shop): only sites/stores in casiserviceocc.direct.sites / .stores ===== -->
 
     <!-- Newsletter without an account, double opt-in -->
@@ -30,6 +40,7 @@
         <property name="modelService" ref="modelService"/>
         <property name="customerNameStrategy" ref="customerNameStrategy"/>
         <property name="newsletterService" ref="casiNewsletterService"/>
+        <property name="loyaltyService" ref="casiLoyaltyService"/>
     </bean>
 
     <!-- Product registration: a consumer's kits as registered products in Sales and Service Cloud -->
@@ -45,6 +56,7 @@
         <property name="modelService" ref="modelService"/>
         <property name="consumerAccountService" ref="casiConsumerAccountService"/>
         <property name="productRegistrationService" ref="casiProductRegistrationService"/>
+        <property name="loyaltyService" ref="casiLoyaltyService"/>
     </bean>
 
     <bean id="casiDirectSubmitOrderListener" class="com.casi.serviceocc.direct.DirectSubmitOrderListener" parent="abstractEventListener">

@@ -1021,3 +1021,32 @@ cx-product-grid-item:has(.casi-bundle-list) cx-add-to-cart {
   max-width: 40rem; margin: 1rem 0; padding: 0.75rem 1rem;
   border-inline-start: 4px solid var(--casi-amber); background: var(--cx-color-inverse);
 }
+
+// ---- CASI Direct only: loyalty (My wallet) ----
+.casi-wallet {
+  max-width: 56rem;
+  .casi-wallet-error { color: var(--cx-color-danger); }
+  .casi-wallet-muted { color: var(--cx-color-secondary); font-size: 0.9rem; }
+  .casi-wallet-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  .casi-wallet-card {
+    margin: 1rem 0; padding: 1rem 1.25rem; border: 1px solid var(--cx-color-medium); border-radius: 0.5rem;
+    h3 { font-size: 1.1rem; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; margin: 0.5rem 0; }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+  }
+  .casi-wallet-grid .casi-wallet-card { margin: 0; }
+  .casi-wallet-points { border-inline-start: 4px solid var(--casi-amber); }
+  .casi-wallet-balance { font-size: 2.25rem; font-weight: 700; line-height: 1.1; margin: 0.25rem 0; }
+  .casi-wallet-check { display: block; margin: 0.35rem 0; input { margin-inline-end: 0.5rem; } }
+  .casi-wallet-list {
+    list-style: none; padding: 0; margin: 0.5rem 0;
+    li { padding: 0.4rem 0; border-top: 1px solid var(--cx-color-light); }
+    li:first-child { border-top: 0; }
+    .btn { margin-inline-start: 0.75rem; }
+  }
+  .casi-wallet-form {
+    label { display: block; max-width: 28rem; margin-bottom: 0.75rem; }
+  }
+  .casi-wallet-code code { font-size: 1.1rem; font-weight: 700; }
+}
