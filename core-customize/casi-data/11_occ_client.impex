@@ -5,8 +5,11 @@
 # without that customer's password (this Commerce release's authorization server has no password grant).
 #
 # No secret here on purpose: `python main.py casi credential --env <env>` sets it on the environment from
-# .env ({env}_OCC_CLIENT_SECRET, generated on first use). Until then the client cannot get a token.
-# Re-runnable: INSERT_UPDATE leaves an existing secret alone.
+# .env ({env}_OCC_CLIENT_SECRET, generated on first use).
+# On a fresh database this file cannot create the client: Commerce refuses a confidential client without a
+# secret ("confidential client should have a client secret"). So `casi credential` creates lc_occ_client
+# with its secret, and LandscapeCommander runs this file (step occclient) only after the credential step,
+# to re-apply the fields. Re-runnable: INSERT_UPDATE leaves an existing secret alone.
 
 INSERT_UPDATE OAuthClientDetails; clientId[unique=true]; authorities        ; scope ; authorizedGrantTypes
                                 ; lc_occ_client        ; ROLE_TRUSTED_CLIENT ; basic ; client_credentials

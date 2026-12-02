@@ -38,8 +38,9 @@ checks the result (works on d1, d2 and d3; nothing here is tied to one environme
 
     python main.py casi status --env d1          # read-only; --env repeatable, default d1 d2 d3
     python main.py casi run --env d1 --dry-run
-    python main.py casi run --env d1             # stops before 06 until the credential is set:
-    python main.py casi credential --env d1      # run by a person: copies the S/4 password from .env
+    python main.py casi run --env d1             # stops at the credential step (before 11, 06 and later):
+    python main.py casi credential --env d1      # run by a person: copies the passwords from .env
+    python main.py casi run --env d1             # again: the rest, from 11 on
 
 Sign-in is set up by `../sodastream-data/01_storefront_signin_and_smartedit.groovy` (step `signin`),
 which reads this environment's storefront hosts itself. `08_storefront_signin.groovy` has the d3 host
@@ -65,7 +66,9 @@ hard-coded and is superseded by it.
 
 Passwords are never in these files. LandscapeCommander `python main.py casi credential --env <env>`, run by a
 person, sets the S/4 credential `casiS4hcBE6Credential`, the buyer's password and the `lc_occ_client` secret
-(`{env}_OCC_CLIENT_SECRET`, generated into `.env` on first use) from `.env`.
+(`{env}_OCC_CLIENT_SECRET`, generated into `.env` on first use) from `.env`. On a fresh database it also
+creates `lc_occ_client` itself, because Commerce won't save a confidential client without a secret;
+`11_occ_client.impex` (step `occclient`) therefore runs after the credential step.
 
 ## Customer self-service (extension `casiserviceocc`)
 
