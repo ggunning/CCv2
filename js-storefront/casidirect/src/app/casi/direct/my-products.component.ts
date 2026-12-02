@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, formatDate } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -129,7 +129,8 @@ export class CasiMyProductsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
 
   readonly where = PURCHASED_AT;
-  readonly today = new Date().toISOString().slice(0, 10);
+  // The shopper's own calendar day (toISOString would give the UTC day: yesterday just after midnight in Germany)
+  readonly today = formatDate(new Date(), 'yyyy-MM-dd', 'en-US');
   readonly normalize = normalizeSerial;
 
   readonly overview = signal<ProductOverview | null>(null);

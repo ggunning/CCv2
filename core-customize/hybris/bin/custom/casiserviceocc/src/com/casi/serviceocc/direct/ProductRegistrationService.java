@@ -116,7 +116,7 @@ public class ProductRegistrationService
 		{
 			throw new SscException(400, "Order " + orderCode + " has no Update Plan left to link");
 		}
-		return toProduct(addPlan(kit, orderCode, LocalDate.now(ZoneOffset.UTC)));
+		return toProduct(addPlan(kit, orderCode, CasiDirect.today()));
 	}
 
 	/**
@@ -141,8 +141,8 @@ public class ProductRegistrationService
 				return done;
 			}
 			final List<JsonNode> kits = registered(owner);
-			final LocalDate bought = order.getDate() == null ? LocalDate.now(ZoneOffset.UTC)
-					: order.getDate().toInstant().atZone(ZoneOffset.UTC).toLocalDate();
+			final LocalDate bought = order.getDate() == null ? CasiDirect.today()
+					: order.getDate().toInstant().atZone(CasiDirect.zone()).toLocalDate();
 			final boolean alreadyRegistered = kits.stream().anyMatch(k -> order.getCode().equals(orderOf(k)));
 			final List<JsonNode> fresh = new ArrayList<>();
 			if (!alreadyRegistered)
@@ -233,6 +233,7 @@ public class ProductRegistrationService
 		body.put("individualCustomer", Map.of("id", owner));
 		body.put("referenceProduct", Map.of("id", productId(productCode)));
 		body.put("serialId", serial);
+		// SSC keeps the purchase date as a timestamp: the calendar day at midnight UTC (read back the same way)
 		body.put("referenceDate", bought + "T00:00:00Z");
 		body.put("status", "ACTIVE");
 		final String warranty = warrantyId();
@@ -345,7 +346,7 @@ public class ProductRegistrationService
 		product.put("warrantyUntil", warranty && bought != null ? bought.plusYears(warrantyYears()).toString() : null);
 		final LocalDate plan = planUntil(row);
 		product.put("planUntil", plan == null ? null : plan.toString());
-		product.put("planActive", plan != null && !plan.isBefore(LocalDate.now(ZoneOffset.UTC)));
+		product.put("planActive", plan != null && !plan.isBefore(CasiDirect.today()));
 		product.put("order", orderOf(row));
 		product.put("description", description(row));
 		product.put("registeredOn", row.path("adminData").path("createdOn").asText(null));
@@ -364,7 +365,7 @@ public class ProductRegistrationService
 				final Map<String, Object> plan = new LinkedHashMap<>();
 				plan.put("order", order.getCode());
 				plan.put("count", (int) left);
-				plan.put("date", order.getDate() == null ? null : order.getDate().toInstant().atZone(ZoneOffset.UTC).toLocalDate().toString());
+				plan.put("date", order.getDate() == null ? null : order.getDate().toInstant().atZone(CasiDirect.zone()).toLocalDate().toString());
 				open.add(plan);
 			}
 		}
@@ -435,7 +436,7 @@ public class ProductRegistrationService
 
 	private static LocalDate date(final String text)
 	{
-		final LocalDate today = LocalDate.now(ZoneOffset.UTC);
+		final LocalDate today = CasiDirect.today();
 		if (text == null || text.isBlank())
 		{
 			return today;

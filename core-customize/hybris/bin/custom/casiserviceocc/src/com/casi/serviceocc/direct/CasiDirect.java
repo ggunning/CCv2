@@ -4,6 +4,9 @@ import de.hybris.platform.basecommerce.model.site.BaseSiteModel;
 import de.hybris.platform.store.BaseStoreModel;
 import de.hybris.platform.util.Config;
 
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Set;
@@ -60,6 +63,29 @@ public final class CasiDirect
 	public static String division()
 	{
 		return Config.getString("casiserviceocc.registration.division", "10");
+	}
+
+	/**
+	 * Time zone of the shop's calendar (casiserviceocc.direct.timeZone, default Europe/Berlin). Calendar days such as a
+	 * purchase date belong to the shopper's day, not to UTC: between midnight and 01:00 (02:00 in summer) German time,
+	 * UTC still has yesterday's date.
+	 */
+	public static ZoneId zone()
+	{
+		try
+		{
+			return ZoneId.of(setting("timeZone", "Europe/Berlin"));
+		}
+		catch (final DateTimeException e)
+		{
+			return ZoneId.of("Europe/Berlin");
+		}
+	}
+
+	/** Today in the shop's time zone. */
+	public static LocalDate today()
+	{
+		return LocalDate.now(zone());
 	}
 
 	public static String setting(final String name, final String fallback)
