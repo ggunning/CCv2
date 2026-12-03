@@ -1,0 +1,231 @@
+// CASI Shop theme: petrol + warm amber on a cool off-white, built on the Spartacus
+// (santorini) CSS variables so every stock component picks it up.
+:root {
+  --cx-color-primary: #0f5c6e;
+  --cx-color-primary-accent: #0a4452;
+  --cx-color-secondary: #4b5d66;
+  --cx-color-text: #14232a;
+  --cx-color-background: #f4f8f9;
+  --cx-color-inverse: #ffffff;
+  --cx-color-light: #e3edf0;
+  --cx-color-medium: #c3d3d8;
+  --cx-color-dark: #10262e;
+  --cx-color-success: #2e7d4f;
+  --cx-color-info: #0f5c6e;
+  --cx-color-warning: #b26a00;
+  --cx-color-danger: #b3261e;
+  --casi-amber: #e8a33d;
+  // Text on the dark header: ~13:1 against --cx-color-dark (the petrol primary is only 2:1 there).
+  --casi-on-dark: #e8f1f3;
+  --cx-font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background: var(--cx-color-background);
+}
+
+// Header band: dark petrol with an amber rule underneath.
+header {
+  background: var(--cx-color-dark);
+  border-bottom: 3px solid var(--casi-amber);
+
+  // Every text item that sits directly on the dark band is light, not the petrol link colour:
+  // site links (Quick Order, Find a Store, …), Sign In / Register, the site context and theme labels.
+  .SiteContext,
+  .SiteLinks,
+  .SiteLogin,
+  cx-login,
+  cx-site-context-selector,
+  cx-site-theme-switcher {
+    color: var(--casi-on-dark);
+
+    a,
+    a:visited,
+    label,
+    span:not(.cx-visually-hidden) {
+      color: var(--casi-on-dark);
+    }
+
+    a:hover,
+    a:focus-visible {
+      color: var(--casi-amber);
+      text-decoration: underline;
+    }
+  }
+}
+
+.casi-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--cx-color-inverse);
+  text-decoration: none;
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--cx-color-inverse);
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--casi-amber);
+    outline-offset: 4px;
+  }
+
+  &__mark {
+    display: inline-grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 6px;
+    background: var(--casi-amber);
+    color: var(--cx-color-dark);
+    font-weight: 800;
+  }
+
+  &__name strong {
+    color: var(--casi-amber);
+    font-weight: 700;
+  }
+}
+
+// Home hero (CMS paragraph with class "casi-hero", see core-customize/casi-data).
+.casi-hero {
+  display: grid;
+  gap: 1rem;
+  padding-block: 3rem;
+  padding-inline: max(16px, 4vw);
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--cx-color-primary) 0%, var(--cx-color-dark) 100%);
+  color: var(--cx-color-inverse);
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    text-wrap: balance;
+  }
+
+  p {
+    max-width: 60ch;
+    margin: 0;
+    color: var(--cx-color-light);
+  }
+
+  a {
+    justify-self: start;
+    padding: 0.65rem 1.4rem;
+    border-radius: 6px;
+    background: var(--casi-amber);
+    color: var(--cx-color-dark);
+    font-weight: 700;
+    text-decoration: none;
+  }
+}
+
+// Primary buttons: solid petrol, amber focus ring.
+.btn-primary {
+  background-color: var(--cx-color-primary);
+  border-color: var(--cx-color-primary);
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px var(--casi-amber);
+  }
+}
+
+// Returns section on the order details page (casi-s4-returns).
+.casi-returns {
+  display: grid;
+  gap: 1rem;
+  margin-block: 2rem;
+  padding: 1.25rem;
+  border: 1px solid var(--cx-color-medium);
+  border-radius: 8px;
+  background: var(--cx-color-inverse);
+
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  &__head,
+  &__actions,
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  &__head {
+    justify-content: space-between;
+  }
+
+  &__actions {
+    justify-content: flex-end;
+  }
+
+  &__hint,
+  &__empty,
+  &__code {
+    color: var(--cx-color-secondary);
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: 0.5rem;
+      border-bottom: 1px solid var(--cx-color-light);
+      text-align: start;
+      vertical-align: middle;
+    }
+
+    td:nth-child(2) {
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__name {
+    display: block;
+    font-weight: 600;
+  }
+
+  &__code {
+    font-size: 0.85rem;
+  }
+
+  &__qty {
+    max-width: 6rem;
+  }
+
+  &__list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    padding: 0.75rem 1rem;
+    border-inline-start: 4px solid var(--casi-amber);
+    background: var(--cx-color-background);
+  }
+
+  &__status {
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: var(--cx-color-light);
+    font-size: 0.85rem;
+  }
+
+  &__entries {
+    margin: 0.4rem 0 0;
+    padding-inline-start: 1.1rem;
+  }
+}
